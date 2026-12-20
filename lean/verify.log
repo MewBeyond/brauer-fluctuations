@@ -1,0 +1,1519 @@
+Lean 4.24.0 --trust=0 -DwarningAsError=true
+Empty build directory. Source order follows dependencies.
+PASS Fluct.Integral
+PASS Fluct.Loss
+PASS Fluct.Evaluate
+PASS Fluct.Logarithm
+PASS Fluct.SpecialValue
+PASS Fluct.Orbit
+PASS Fluct.Projection
+PASS Fluct.Ramanujan
+PASS Fluct.Index
+PASS Fluct.IndexBound
+PASS Fluct.Layers
+PASS Fluct.Pair
+PASS Fluct.PairProduct
+PASS Fluct.Orthogonal
+PASS Fluct.ExactRank
+PASS Fluct.LayerPair
+PASS Fluct.KernelSum
+PASS Fluct.Totient
+PASS Fluct.Multiples
+PASS Fluct.SquareKernel
+PASS Fluct.PowerTail
+PASS Fluct.RankBudget
+PASS Fluct.LatticeRanks
+PASS Fluct.LatticeProduct
+PASS Fluct.Envelope
+PASS Fluct.Nearest
+PASS Fluct.Residues
+PASS Fluct.Circle
+PASS Fluct.Hits
+PASS Fluct.OffPeriod
+PASS Fluct.Mean
+PASS Fluct.Normalized
+PASS Fluct.Cyclotomic
+PASS Fluct.Height
+PASS Fluct.GalBasics
+PASS Fluct.GalPartition
+PASS Fluct.GalFactors
+PASS Fluct.Divisors
+PASS Fluct.Unity
+PASS Fluct.BGH
+PASS Fluct.DivisorMoment
+PASS Fluct.LongRange
+PASS Fluct.PrimitiveCharge
+PASS Fluct.Short
+PASS Fluct.Cutoff
+PASS Fluct.Tail
+PASS Fluct.PrimeLogs
+PASS Fluct.PrimeFilter
+PASS Fluct.ShiftedEuler
+PASS Fluct.GalRows
+PASS Fluct.GalProb
+PASS Fluct.GalSchur
+PASS Fluct.GalCost
+PASS Fluct.GalLarge
+PASS Fluct.GalTensor
+PASS Fluct.PrimeCosts
+PASS Fluct.Gal
+PASS Fluct.Energy
+PASS Fluct.Markov
+PASS Fluct.Series
+PASS Fluct.FiniteOrder
+PASS Fluct.Flat
+PASS Fluct.RealGram
+PASS Fluct.Compare
+PASS Fluct.Quotient
+PASS Fluct.Descent
+PASS Fluct.Trace
+PASS Fluct.FixedRank
+PASS Fluct.Tower
+PASS Fluct.Components
+PASS Fluct.DegreePair
+PASS Fluct.Regulator
+PASS Fluct.Leading
+PASS Fluct.Denominator
+PASS Fluct.BSD
+PASS Fluct.Identities
+PASS Fluct.Surface
+PASS Fluct.Abelian
+PASS Fluct.SingleLog
+PASS Fluct.Elliptic
+PASS Fluct.Boundary
+PASS Fluct.TorsionExample
+PASS Fluct.TraceExample
+PASS Fluct.PointExample
+PASS Fluct.BSDExample
+PASS Fluct.BlockCriterion
+PASS Fluct.ComplexRoots
+PASS Fluct.Constants
+PASS Fluct.LFunction
+PASS Fluct.PrimitiveHeight
+PASS Fluct.Ratio
+PASS Conventions
+--- Check.lean ---
+@[reducible] def Fluct.AC : Type :=
+↥(algebraicClosure ℚ ℂ)
+@[reducible] def Fluct.incl : Fluct.AC →+* ℂ :=
+algebraMap Fluct.AC ℂ
+def Fluct.Weil : {b : ℕ} → ℕ → (Fin b → Fluct.AC) → Prop :=
+fun {b} q z =>
+  2 ≤ q ∧
+    (∀ (i : Fin b), ‖Fluct.incl (z i)‖ = 1) ∧
+      ∃ P,
+        P.Monic ∧
+          P.natDegree = b ∧ Polynomial.map (algebraMap ℤ Fluct.AC) P = ∏ i, (Polynomial.X - Polynomial.C (↑q * z i))
+def Fluct.Standard.ComplexWeil : {b : ℕ} → ℕ → (Fin b → ℂ) → Polynomial ℤ → Prop :=
+fun {b} q β P =>
+  2 ≤ q ∧
+    (∀ (i : Fin b), ‖β i‖ = ↑q) ∧
+      P.Monic ∧ P.natDegree = b ∧ Polynomial.map (algebraMap ℤ ℂ) P = ∏ i, (Polynomial.X - Polynomial.C (β i))
+def Fluct.Standard.logLoss : ℂ → ℝ :=
+fun x => if x = 0 then 0 else max 0 (Real.log (1 / ‖x‖))
+def Fluct.loss : ℝ → ℝ :=
+fun x => max 0 (-Real.log x)
+def Fluct.single : ℂ → ℕ → ℝ :=
+fun x n => Fluct.loss ‖1 - x ^ n‖
+def Fluct.total : {b : ℕ} → (Fin b → Fluct.AC) → ℕ → ℝ :=
+fun {b} z n => ∑ i, Fluct.single (Fluct.incl (z i)) n
+def Fluct.special : {b : ℕ} → (Fin b → Fluct.AC) → ℕ → ℝ :=
+fun {b} z n => ∏ i, Fluct.skipNorm (1 - Fluct.incl (z i) ^ n)
+def Fluct.Standard.removed : {b : ℕ} → (Fin b → Fluct.AC) → ℕ → ℝ :=
+fun {b} z n => ∏ i with Fluct.incl (z i) ^ n ≠ 1, ‖1 - Fluct.incl (z i) ^ n‖
+def Fluct.TorsionRoot.{u_1} : {K : Type u_1} → [Field K] → K → Prop :=
+fun {K} [Field K] x => ∃ n, 0 < n ∧ x ^ n = 1
+def Fluct.degQ : Fluct.AC → ℕ :=
+fun x => (minpoly ℚ x).natDegree
+def Fluct.leadingSet : Fluct.AC → Set ℕ :=
+fun x => {m | 0 < m ∧ ∃ P, P.natDegree = Fluct.degQ x ∧ P.leadingCoeff = ↑m ∧ (Polynomial.aeval x) P = 0}
+def Fluct.unitHeight : Fluct.AC → ℝ :=
+fun x => Real.log ↑(sInf (Fluct.leadingSet x)) / ↑(Fluct.degQ x)
+def Fluct.BiluGunHong : Prop :=
+∀ (x : Fluct.AC),
+  x ≠ 0 →
+    ¬Fluct.TorsionRoot (Fluct.incl x) →
+      (∀ (σ : Fluct.AC ≃ₐ[ℚ] Fluct.AC), ‖Fluct.incl (σ x)‖ = 1) →
+        ∀ (s : ℕ),
+          0 < s →
+            -(10 ^ 14 * ↑(Fluct.degQ x) ^ 5 * Fluct.unitHeight x * 2 ^ s.primeFactors.card * Fluct.logStar s) ≤
+              Real.log ‖Fluct.cy s (Fluct.incl x)‖
+def Fluct.fixed.{u_1} : {M : Type u_1} → [inst : AddCommGroup M] → Module.End ℤ M → ℕ → Submodule ℤ M :=
+fun {M} [AddCommGroup M] F n => LinearMap.ker (F ^ n - 1)
+def Fluct.block.{u_1} : {M : Type u_1} → [inst : AddCommGroup M] → Module.End ℤ M → ℕ → Submodule ℤ M :=
+fun {M} [AddCommGroup M] F h => Fluct.fixed F h ⊓ ⨅ s, LinearMap.ker (Fluct.orbit F h ↑s)
+def Fluct.proj.{u_1} : {M : Type u_1} → [inst : AddCommGroup M] → Module.End ℤ M → ℕ → ℕ → Module.End ℤ M :=
+fun {M} [AddCommGroup M] F n h => ∑ s ∈ h.divisors, ArithmeticFunction.moebius (h / s) • Fluct.orbit F n s
+def Fluct.ramanujan : ℕ → ℕ → ℤ :=
+fun h j => ∑ s ∈ (h.gcd j).divisors, ↑s * ArithmeticFunction.moebius (h / s)
+structure Fluct.GoodPair.{u_1, u_2} {M : Type u_1} {N : Type u_2} [AddCommGroup M] [AddCommGroup N] (B : Fluct.Pair M N)
+  (F : Module.End ℤ M) (G : Module.End ℤ N) : Prop
+number of parameters: 7
+fields:
+  Fluct.GoodPair.nd : Fluct.Nondeg B
+  Fluct.GoodPair.inv : Fluct.Invariant B F G
+  Fluct.GoodPair.first : Fluct.Periodic F
+  Fluct.GoodPair.second : Fluct.Periodic G
+constructor:
+  Fluct.GoodPair.mk.{u_1, u_2} {M : Type u_1} {N : Type u_2} [AddCommGroup M] [AddCommGroup N] {B : Fluct.Pair M N}
+    {F : Module.End ℤ M} {G : Module.End ℤ N} (nd : Fluct.Nondeg B) (inv : Fluct.Invariant B F G)
+    (first : Fluct.Periodic F) (second : Fluct.Periodic G) : Fluct.GoodPair B F G
+def Fluct.disc.{u_1, u_2} : {M : Type u_1} →
+  {N : Type u_2} → [inst : AddCommGroup M] → [inst_1 : AddCommGroup N] → Fluct.Pair M N → ℕ :=
+fun {M} {N} [AddCommGroup M] [AddCommGroup N] B => Fluct.idx B
+def Fluct.blockDisc.{u_1, u_2} : {M : Type u_1} →
+  {N : Type u_2} →
+    [inst : AddCommGroup M] → [inst_1 : AddCommGroup N] → Fluct.Pair M N → Module.End ℤ M → Module.End ℤ N → ℕ → ℕ :=
+fun {M} {N} [AddCommGroup M] [AddCommGroup N] B F G h => Fluct.disc (Fluct.paired B (Fluct.block F h) (Fluct.block G h))
+def Fluct.fixDisc.{u_1, u_2} : {M : Type u_1} →
+  {N : Type u_2} →
+    [inst : AddCommGroup M] → [inst_1 : AddCommGroup N] → Fluct.Pair M N → Module.End ℤ M → Module.End ℤ N → ℕ → ℕ :=
+fun {M} {N} [AddCommGroup M] [AddCommGroup N] B F G n => Fluct.disc (Fluct.paired B (Fluct.fixed F n) (Fluct.fixed G n))
+structure Fluct.RankBudget (D : Finset ℕ) (b : ℕ) : Prop
+number of parameters: 2
+fields:
+  Fluct.RankBudget.pos : Fluct.Positive D
+  Fluct.RankBudget.bound : ∑ h ∈ D, h.totient ≤ b
+constructor:
+  Fluct.RankBudget.mk {D : Finset ℕ} {b : ℕ} (pos : Fluct.Positive D) (bound : ∑ h ∈ D, h.totient ≤ b) :
+    Fluct.RankBudget D b
+structure Fluct.Law (q : ℕ) {b : ℕ} (z : Fin b → Fluct.AC) (a W : ℝ) (n : ℕ) (B D J : ℝ) : Prop
+number of parameters: 9
+fields:
+  Fluct.Law.size : 1 ≤ B
+  Fluct.Law.comparison : Fluct.within W (J / D)
+  Fluct.Law.value : ∃ η, Fluct.within W η ∧ B * D = ↑q ^ (↑n * a) * Fluct.special z n * η
+constructor:
+  Fluct.Law.mk {q b : ℕ} {z : Fin b → Fluct.AC} {a W : ℝ} {n : ℕ} {B D J : ℝ} (size : 1 ≤ B)
+    (comparison : Fluct.within W (J / D))
+    (value : ∃ η, Fluct.within W η ∧ B * D = ↑q ^ (↑n * a) * Fluct.special z n * η) : Fluct.Law q z a W n B D J
+structure Fluct.Control (q : ℕ) {b : ℕ} (z : Fin b → Fluct.AC) (C : ℝ) (D : Finset ℕ) (E : ℕ → ℝ) : Prop
+number of parameters: 6
+fields:
+  Fluct.Control.weil : Fluct.Weil q z
+  Fluct.Control.complexity : 2 + ↑b ≤ C
+  Fluct.Control.budget : Fluct.RankBudget D b
+  Fluct.Control.nonneg : ∀ (n : ℕ), 0 ≤ E n
+  Fluct.Control.charge : ∀ n > 0, E n ≤ 4 * C + Fluct.total z n / Real.log ↑q + 8 * C * Fluct.mass D Fluct.ordinary n
+constructor:
+  Fluct.Control.mk {q b : ℕ} {z : Fin b → Fluct.AC} {C : ℝ} {D : Finset ℕ} {E : ℕ → ℝ} (weil : Fluct.Weil q z)
+    (complexity : 2 + ↑b ≤ C) (budget : Fluct.RankBudget D b) (nonneg : ∀ (n : ℕ), 0 ≤ E n)
+    (charge : ∀ n > 0, E n ≤ 4 * C + Fluct.total z n / Real.log ↑q + 8 * C * Fluct.mass D Fluct.ordinary n) :
+    Fluct.Control q z C D E
+def Fluct.globalConstant : ℝ :=
+Fluct.shortConstant + 1
+def Fluct.tailConstant : ℝ :=
+10 ^ 52
+def Fluct.complexity : ℕ → ℕ → ℝ → ℝ → ℝ :=
+fun q b a W => 2 + ↑b + |a| + Fluct.logQ q W
+def Fluct.error : ℕ → ℝ → (ℕ → ℝ) → (ℕ → ℝ) → ℕ → ℝ :=
+fun q a B J n => |Fluct.logQ q (B n) - ↑n * a| + |Fluct.logQ q (J n)|
+structure Fluct.MeanResults (C : ℝ) (E : ℕ → ℝ) : Prop
+number of parameters: 2
+fields:
+  Fluct.MeanResults.complexity : 2 ≤ C
+  Fluct.MeanResults.positive : ∀ (n : ℕ), 0 ≤ E n
+  Fluct.MeanResults.mean : ∀ (M : ℝ), 1 ≤ M → ∑ n ∈ Finset.Icc 1 ⌊M⌋₊, E n ≤ 34 * M * C ^ 2
+  Fluct.MeanResults.dyadicCount : ∀ (ε M : ℝ), 0 < ε → 1 ≤ M → Fluct.CountAtMost (Fluct.dyadic C E ε M) (68 * C / ε)
+constructor:
+  Fluct.MeanResults.mk {C : ℝ} {E : ℕ → ℝ} (complexity : 2 ≤ C) (positive : ∀ (n : ℕ), 0 ≤ E n)
+    (mean : ∀ (M : ℝ), 1 ≤ M → ∑ n ∈ Finset.Icc 1 ⌊M⌋₊, E n ≤ 34 * M * C ^ 2)
+    (dyadicCount : ∀ (ε M : ℝ), 0 < ε → 1 ≤ M → Fluct.CountAtMost (Fluct.dyadic C E ε M) (68 * C / ε)) :
+    Fluct.MeanResults C E
+structure Fluct.Results (C : ℝ) (E : ℕ → ℝ) : Prop
+number of parameters: 2
+parents:
+  Fluct.Results.toMeanResults : Fluct.MeanResults C E
+fields:
+  Fluct.MeanResults.complexity : 2 ≤ C
+  Fluct.MeanResults.positive : ∀ (n : ℕ), 0 ≤ E n
+  Fluct.MeanResults.mean : ∀ (M : ℝ), 1 ≤ M → ∑ n ∈ Finset.Icc 1 ⌊M⌋₊, E n ≤ 34 * M * C ^ 2
+  Fluct.MeanResults.dyadicCount : ∀ (ε M : ℝ), 0 < ε → 1 ≤ M → Fluct.CountAtMost (Fluct.dyadic C E ε M) (68 * C / ε)
+  Fluct.Results.converges : Summable (Fluct.summand C E)
+  Fluct.Results.square : ∑' (n : ℕ), Fluct.summand C E n ≤ Fluct.globalConstant * Fluct.shape C
+  Fluct.Results.baseline : ∑' (n : ℕ), Fluct.summand C E n ≤ Fluct.globalConstant * (C * Fluct.ell C ^ 2)
+  Fluct.Results.tailConverges : Summable (Fluct.remainder C E)
+  Fluct.Results.tail : ∑' (n : ℕ), Fluct.remainder C E n ≤ Fluct.tailConstant / C ^ 4
+  Fluct.Results.anyTail : ∀ (m : ℕ),
+      0 < m → (∑' (n : ℕ), if m < n then Fluct.summand C E n else 0) ≤ Fluct.tailConstant * C ^ 10 / ↑m ^ (7 / 8)
+  Fluct.Results.globalCount : ∀ (ε : ℝ),
+      0 < ε → Fluct.CountAtMost (Fluct.bad C E ε) (Fluct.globalConstant * Fluct.shape C / ε ^ 2)
+constructor:
+  Fluct.Results.mk {C : ℝ} {E : ℕ → ℝ} (toMeanResults : Fluct.MeanResults C E)
+    (converges : Summable (Fluct.summand C E))
+    (square : ∑' (n : ℕ), Fluct.summand C E n ≤ Fluct.globalConstant * Fluct.shape C)
+    (baseline : ∑' (n : ℕ), Fluct.summand C E n ≤ Fluct.globalConstant * (C * Fluct.ell C ^ 2))
+    (tailConverges : Summable (Fluct.remainder C E))
+    (tail : ∑' (n : ℕ), Fluct.remainder C E n ≤ Fluct.tailConstant / C ^ 4)
+    (anyTail :
+      ∀ (m : ℕ),
+        0 < m → (∑' (n : ℕ), if m < n then Fluct.summand C E n else 0) ≤ Fluct.tailConstant * C ^ 10 / ↑m ^ (7 / 8))
+    (globalCount :
+      ∀ (ε : ℝ), 0 < ε → Fluct.CountAtMost (Fluct.bad C E ε) (Fluct.globalConstant * Fluct.shape C / ε ^ 2)) :
+    Fluct.Results C E
+field notation resolution order:
+  Fluct.Results, Fluct.MeanResults
+structure Fluct.PeriodicResults (C : ℝ) (E : ℕ → ℝ) : Prop
+number of parameters: 2
+parents:
+  Fluct.PeriodicResults.toMeanResults : Fluct.MeanResults C E
+fields:
+  Fluct.MeanResults.complexity : 2 ≤ C
+  Fluct.MeanResults.positive : ∀ (n : ℕ), 0 ≤ E n
+  Fluct.MeanResults.mean : ∀ (M : ℝ), 1 ≤ M → ∑ n ∈ Finset.Icc 1 ⌊M⌋₊, E n ≤ 34 * M * C ^ 2
+  Fluct.MeanResults.dyadicCount : ∀ (ε M : ℝ), 0 < ε → 1 ≤ M → Fluct.CountAtMost (Fluct.dyadic C E ε M) (68 * C / ε)
+  Fluct.PeriodicResults.converges : Summable (Fluct.summand C E)
+  Fluct.PeriodicResults.square : ∑' (n : ℕ), Fluct.summand C E n ≤ 562 * Fluct.zetaTwo * C
+  Fluct.PeriodicResults.tail : ∀ (m : ℕ),
+      0 < m → (∑' (n : ℕ), if m < n then Fluct.summand C E n else 0) ≤ 562 * C ^ 4 / ↑m
+  Fluct.PeriodicResults.globalCount : ∀ (ε : ℝ),
+      0 < ε → Fluct.CountAtMost (Fluct.bad C E ε) (562 * Fluct.zetaTwo * C / ε ^ 2)
+constructor:
+  Fluct.PeriodicResults.mk {C : ℝ} {E : ℕ → ℝ} (toMeanResults : Fluct.MeanResults C E)
+    (converges : Summable (Fluct.summand C E)) (square : ∑' (n : ℕ), Fluct.summand C E n ≤ 562 * Fluct.zetaTwo * C)
+    (tail : ∀ (m : ℕ), 0 < m → (∑' (n : ℕ), if m < n then Fluct.summand C E n else 0) ≤ 562 * C ^ 4 / ↑m)
+    (globalCount : ∀ (ε : ℝ), 0 < ε → Fluct.CountAtMost (Fluct.bad C E ε) (562 * Fluct.zetaTwo * C / ε ^ 2)) :
+    Fluct.PeriodicResults C E
+field notation resolution order:
+  Fluct.PeriodicResults, Fluct.MeanResults
+structure Fluct.ZeroResults (q : ℕ) {b : ℕ} (z : Fin b → Fluct.AC) (W C : ℝ) (E : ℕ → ℝ) : Prop
+number of parameters: 6
+fields:
+  Fluct.ZeroResults.torsion : Fluct.AllRoots z
+  Fluct.ZeroResults.sharp : ∀ n > 0, E n ≤ ↑b * Fluct.logQ q 2 + 2 * Fluct.logQ q W
+  Fluct.ZeroResults.point : ∀ n > 0, E n ≤ 2 * C
+  Fluct.ZeroResults.converges : Summable (Fluct.summand C E)
+  Fluct.ZeroResults.square : ∑' (n : ℕ), Fluct.summand C E n ≤ 4 * Fluct.zetaTwo
+  Fluct.ZeroResults.last : ∀ (ε : ℝ), 0 < ε → ∀ n ∈ Fluct.bad C E ε, ↑n < 2 / ε
+constructor:
+  Fluct.ZeroResults.mk {q b : ℕ} {z : Fin b → Fluct.AC} {W C : ℝ} {E : ℕ → ℝ} (torsion : Fluct.AllRoots z)
+    (sharp : ∀ n > 0, E n ≤ ↑b * Fluct.logQ q 2 + 2 * Fluct.logQ q W) (point : ∀ n > 0, E n ≤ 2 * C)
+    (converges : Summable (Fluct.summand C E)) (square : ∑' (n : ℕ), Fluct.summand C E n ≤ 4 * Fluct.zetaTwo)
+    (last : ∀ (ε : ℝ), 0 < ε → ∀ n ∈ Fluct.bad C E ε, ↑n < 2 / ε) : Fluct.ZeroResults q z W C E
+structure Fluct.Equivariant.{u_1, u_2} {G : Type u_1} {M : Type u_2} [AddCommGroup G] [AddCommGroup M]
+  (F : Module.End ℤ G) (H : Module.End ℤ M) : Type (max u_1 u_2)
+number of parameters: 6
+fields:
+  Fluct.Equivariant.π : G →ₗ[ℤ] M
+  Fluct.Equivariant.onto : Function.Surjective ⇑self.π
+  Fluct.Equivariant.comm : ∀ (x : G), self.π (F x) = H (self.π x)
+constructor:
+  Fluct.Equivariant.mk.{u_1, u_2} {G : Type u_1} {M : Type u_2} [AddCommGroup G] [AddCommGroup M] {F : Module.End ℤ G}
+    {H : Module.End ℤ M} (π : G →ₗ[ℤ] M) (onto : Function.Surjective ⇑π) (comm : ∀ (x : G), π (F x) = H (π x)) :
+    Fluct.Equivariant F H
+def Fluct.Equivariant.recovered.{u_1, u_2} : {G : Type u_1} →
+  {M : Type u_2} →
+    [inst : AddCommGroup G] →
+      [inst_1 : AddCommGroup M] →
+        {F : Module.End ℤ G} →
+          {H : Module.End ℤ M} → Fluct.Equivariant F H → (n : ℕ) → Submodule ℤ ↥(Fluct.fixed H n) :=
+fun {G} {M} [AddCommGroup G] [AddCommGroup M] {F} {H} d n => LinearMap.range (d.down n)
+def Fluct.Equivariant.torsionCount.{u_1, u_2} : {G : Type u_1} →
+  {M : Type u_2} →
+    [inst : AddCommGroup G] →
+      [inst_1 : AddCommGroup M] → {F : Module.End ℤ G} → {H : Module.End ℤ M} → Fluct.Equivariant F H → ℕ → ℕ :=
+fun {G} {M} [AddCommGroup G] [AddCommGroup M] {F} {H} d n => Nat.card ↥(LinearMap.ker (d.down n))
+def Fluct.artinExponent : ℤ → ℕ → ℝ :=
+fun χ pic => ↑χ - 1 + ↑pic
+def Fluct.surfaceDisc.{u_1, u_2} : {G : Type u_1} →
+  {M : Type u_2} →
+    [inst : AddCommGroup G] →
+      [inst_1 : AddCommGroup M] →
+        {F : Module.End ℤ G} → {H : Module.End ℤ M} → Fluct.Equivariant F H → Fluct.Pair M M → ℕ → ℕ :=
+fun {G} {M} [AddCommGroup G] [AddCommGroup M] {F} {H} d P n =>
+  Fluct.disc (Fluct.pull (Fluct.paired P (Fluct.fixed H n) (Fluct.fixed H n)) (d.inclusion n) (d.inclusion n))
+def Fluct.ArtinTate.{u_1, u_2} : {G : Type u_1} →
+  {M : Type u_2} →
+    [inst : AddCommGroup G] →
+      [inst_1 : AddCommGroup M] →
+        {F : Module.End ℤ G} →
+          {H : Module.End ℤ M} →
+            ℕ → {b : ℕ} → (Fin b → Fluct.AC) → ℝ → Fluct.Equivariant F H → Fluct.Pair M M → (ℕ → ℕ) → Prop :=
+fun {G} {M} [AddCommGroup G] [AddCommGroup M] {F} {H} q {b} z a d P B =>
+  ∀ n > 0, ↑(B n) * ↑(Fluct.surfaceDisc d P n) = ↑q ^ (↑n * a) * ↑(d.torsionCount n) ^ 2 * Fluct.special z n
+structure Fluct.SurfaceInputs.{u_1, u_2} {G : Type u_1} {M : Type u_2} [AddCommGroup G] [AddCommGroup M]
+  {F : Module.End ℤ G} {H : Module.End ℤ M} (q : ℕ) {b : ℕ} (z : Fin b → Fluct.AC) (a : ℝ) (d : Fluct.Equivariant F H)
+  (P : Fluct.Pair M M) (B : ℕ → ℕ) : Prop
+number of parameters: 13
+fields:
+  Fluct.SurfaceInputs.polynomial : Fluct.Weil q z
+  Fluct.SurfaceInputs.hodge : Fluct.Nondeg P
+  Fluct.SurfaceInputs.invariant : Fluct.Invariant P H H
+  Fluct.SurfaceInputs.periodic : Fluct.Periodic H
+  Fluct.SurfaceInputs.tate : ∀ n > 0, Module.finrank ℤ ↥(d.recovered n) = Fluct.multiplicity z n
+  Fluct.SurfaceInputs.size : ∀ n > 0, 0 < B n
+  Fluct.SurfaceInputs.formula : Fluct.ArtinTate q z a d P B
+constructor:
+  Fluct.SurfaceInputs.mk.{u_1, u_2} {G : Type u_1} {M : Type u_2} [AddCommGroup G] [AddCommGroup M] {F : Module.End ℤ G}
+    {H : Module.End ℤ M} {q b : ℕ} {z : Fin b → Fluct.AC} {a : ℝ} {d : Fluct.Equivariant F H} {P : Fluct.Pair M M}
+    {B : ℕ → ℕ} (polynomial : Fluct.Weil q z) (hodge : Fluct.Nondeg P) (invariant : Fluct.Invariant P H H)
+    (periodic : Fluct.Periodic H) (tate : ∀ n > 0, Module.finrank ℤ ↥(d.recovered n) = Fluct.multiplicity z n)
+    (size : ∀ n > 0, 0 < B n) (formula : Fluct.ArtinTate q z a d P B) : Fluct.SurfaceInputs q z a d P B
+structure Fluct.Tower : Type 1
+number of parameters: 0
+fields:
+  Fluct.Tower.points : Type
+  Fluct.Tower.classes : Type
+  Fluct.Tower.lattice : Type
+  Fluct.Tower.pGroup : AddCommGroup self.points
+  Fluct.Tower.cGroup : AddCommGroup self.classes
+  Fluct.Tower.lGroup : AddCommGroup self.lattice
+  Fluct.Tower.torsionFree : IsAddTorsionFree self.lattice
+  Fluct.Tower.finiteRank : Module.Finite ℤ self.lattice
+  Fluct.Tower.fp : Module.End ℤ self.points
+  Fluct.Tower.fc : Module.End ℤ self.classes
+  Fluct.Tower.F : Module.End ℤ self.lattice
+  Fluct.Tower.traceQuot : Fluct.Equivariant self.fp self.fc
+  Fluct.Tower.freeQuot : Fluct.Equivariant self.fc self.F
+  Fluct.Tower.finiteTorsion : Finite ↥(LinearMap.ker self.freeQuot.π)
+constructor:
+  Fluct.Tower.mk (points classes lattice : Type) [pGroup : AddCommGroup points] [cGroup : AddCommGroup classes]
+    [lGroup : AddCommGroup lattice] [torsionFree : IsAddTorsionFree lattice] [finiteRank : Module.Finite ℤ lattice]
+    (fp : Module.End ℤ points) (fc : Module.End ℤ classes) (F : Module.End ℤ lattice)
+    (traceQuot : Fluct.Equivariant fp fc) (freeQuot : Fluct.Equivariant fc F)
+    [finiteTorsion : Finite ↥(LinearMap.ker freeQuot.π)] : Fluct.Tower
+def Fluct.Tower.Lang : Fluct.Tower → Prop :=
+fun X => ∀ n > 0, Function.Surjective ⇑(X.traceQuot.shift n)
+structure Fluct.Fibres (X : Fluct.Tower) : Type 1
+number of parameters: 1
+fields:
+  Fluct.Fibres.group : Type
+  Fluct.Fibres.comm : AddCommGroup self.group
+  Fluct.Fibres.finite : Finite self.group
+  Fluct.Fibres.σ : Module.End ℤ self.group
+  Fluct.Fibres.δ : X.points →ₗ[ℤ] self.group
+  Fluct.Fibres.equivariant : ∀ (x : X.points), self.δ (X.fp x) = self.σ (self.δ x)
+constructor:
+  Fluct.Fibres.mk {X : Fluct.Tower} (group : Type) [comm : AddCommGroup group] [finite : Finite group]
+    (σ : Module.End ℤ group) (δ : X.points →ₗ[ℤ] group) (equivariant : ∀ (x : X.points), δ (X.fp x) = σ (δ x)) :
+    Fluct.Fibres X
+def Fluct.Fibres.tamagawa : {X : Fluct.Tower} → Fluct.Fibres X → ℕ → ℕ :=
+fun {X} T n => Nat.card ↥(Fluct.fixed T.σ n)
+structure Fluct.HeightInputs {X Y : Fluct.Tower} (T : Fluct.Fibres X) (B : Fluct.RealPair X.lattice Y.lattice) : Prop
+number of parameters: 4
+fields:
+  Fluct.HeightInputs.invariant : ∀ (x : X.lattice) (y : Y.lattice), (B (X.F x)) (Y.F y) = (B x) y
+  Fluct.HeightInputs.left : ∀ (x : X.lattice), (∀ (y : Y.lattice), (B x) y = 0) → x = 0
+  Fluct.HeightInputs.right : ∀ (y : Y.lattice), (∀ (x : X.lattice), (B x) y = 0) → y = 0
+  Fluct.HeightInputs.degrees : ∀ (a : X.points), T.δ a = 0 → ∀ (y : Y.lattice), ∃ m, ↑m = (B (X.geom.π a)) y
+constructor:
+  Fluct.HeightInputs.mk {X Y : Fluct.Tower} {T : Fluct.Fibres X} {B : Fluct.RealPair X.lattice Y.lattice}
+    (invariant : ∀ (x : X.lattice) (y : Y.lattice), (B (X.F x)) (Y.F y) = (B x) y)
+    (left : ∀ (x : X.lattice), (∀ (y : Y.lattice), (B x) y = 0) → x = 0)
+    (right : ∀ (y : Y.lattice), (∀ (x : X.lattice), (B x) y = 0) → y = 0)
+    (degrees : ∀ (a : X.points), T.δ a = 0 → ∀ (y : Y.lattice), ∃ m, ↑m = (B (X.geom.π a)) y) : Fluct.HeightInputs T B
+def Fluct.Regulator : {X Y : Fluct.Tower} → ℕ → Fluct.RealPair X.lattice Y.lattice → (ℕ → ℝ) → Prop :=
+fun {X Y} q B Reg =>
+  ∀ n > 0, ∃ u v, Reg n = |((↑n * Real.log ↑q) • Fluct.realGram (Fluct.arithmeticHeight B n) ⇑u ⇑v).det|
+def Fluct.normalizedReg : ℕ → Fluct.Tower → (ℕ → ℝ) → ℕ → ℝ :=
+fun q X Reg n => Reg n / (↑n * Real.log ↑q) ^ X.arithmeticRank n
+def Fluct.tracePoly : {f : ℕ} → (Fin (2 * f) → ℂ) → ℕ → ℝ → ℝ :=
+fun {f} γ n t => ∏ i, Fluct.localNorm (γ i ^ n) t
+def Fluct.TraceWeights : {f : ℕ} → ℕ → (Fin (2 * f) → ℂ) → Prop :=
+fun {f} q γ => ∀ (i : Fin (2 * f)), ‖γ i‖ ^ 2 = ↑q
+def Fluct.Standard.eulerL : {b f : ℕ} → ℕ → (Fin b → Fluct.AC) → (Fin (2 * f) → ℂ) → ℕ → ℝ → ℂ :=
+fun {b f} q z γ n s =>
+  have t := ↑q ^ (-↑n * s);
+  Fluct.Standard.eulerPoly (fun i => ↑q * Fluct.incl (z i)) n t /
+    (Fluct.Standard.eulerPoly γ n t * Fluct.Standard.eulerPoly γ n (↑q ^ n * t))
+def Fluct.Standard.fullValue : {b f : ℕ} →
+  {X : Fluct.Tower} →
+    ℕ → (Fin b → Fluct.AC) → (Fin (2 * f) → ℂ) → ℝ → Fluct.Fibres X → Fluct.Tower → (ℕ → ℕ) → (ℕ → ℝ) → Prop :=
+fun {b f} {X} q z γ χ T Y B Reg =>
+  ∀ n > 0,
+    Filter.Tendsto (fun s => ‖Fluct.Standard.eulerL q z γ n s / ↑(s - 1) ^ X.arithmeticRank n‖) (nhdsWithin 1 {1}ᶜ)
+      (nhds (↑(B n) * Reg n / (↑(X.arithmeticTorsion n) * ↑(Y.arithmeticTorsion n)) * ↑q ^ (↑n * χ) * ↑(T.tamagawa n)))
+def Fluct.LeadingBSD : {X : Fluct.Tower} →
+  ℕ →
+    {b f : ℕ} → (Fin b → Fluct.AC) → (Fin (2 * f) → ℂ) → ℝ → Fluct.Fibres X → Fluct.Tower → (ℕ → ℕ) → (ℕ → ℝ) → Prop :=
+fun {X} q {b f} z γ χ T Y B Reg =>
+  ∀ n > 0,
+    Filter.Tendsto (fun s => Fluct.absL q z γ n s / |s - 1| ^ X.arithmeticRank n) (nhdsWithin 1 {1}ᶜ)
+      (nhds (↑(B n) * Reg n / (↑(X.arithmeticTorsion n) * ↑(Y.arithmeticTorsion n)) * ↑q ^ (↑n * χ) * ↑(T.tamagawa n)))
+structure Fluct.BSDInputs {X Y : Fluct.Tower} (q : ℕ) {b f : ℕ} (z : Fin b → Fluct.AC) (γ : Fin (2 * f) → ℂ) (χ : ℝ)
+  (T : Fluct.Fibres X) (Q : Fluct.RealPair X.lattice Y.lattice) (B : ℕ → ℕ) (Reg : ℕ → ℝ) : Prop
+number of parameters: 12
+fields:
+  Fluct.BSDInputs.polynomial : Fluct.Weil q z
+  Fluct.BSDInputs.traceWeights : Fluct.TraceWeights q γ
+  Fluct.BSDInputs.traceCount : ∀ n > 0, ↑(X.tracePoints n) = Fluct.tracePoly γ n 1
+  Fluct.BSDInputs.dualCount : ∀ n > 0, Y.tracePoints n = X.tracePoints n
+  Fluct.BSDInputs.lang : X.Lang
+  Fluct.BSDInputs.dualLang : Y.Lang
+  Fluct.BSDInputs.period : Fluct.Periodic X.F
+  Fluct.BSDInputs.dualPeriod : Fluct.Periodic Y.F
+  Fluct.BSDInputs.heights : Fluct.HeightInputs T Q
+  Fluct.BSDInputs.bases : Fluct.Regulator q Q Reg
+  Fluct.BSDInputs.rank : ∀ n > 0, X.arithmeticRank n = Fluct.multiplicity z n
+  Fluct.BSDInputs.size : ∀ n > 0, 0 < B n
+  Fluct.BSDInputs.leading : Fluct.LeadingBSD q z γ χ T Y B Reg
+constructor:
+  Fluct.BSDInputs.mk {X Y : Fluct.Tower} {q b f : ℕ} {z : Fin b → Fluct.AC} {γ : Fin (2 * f) → ℂ} {χ : ℝ}
+    {T : Fluct.Fibres X} {Q : Fluct.RealPair X.lattice Y.lattice} {B : ℕ → ℕ} {Reg : ℕ → ℝ}
+    (polynomial : Fluct.Weil q z) (traceWeights : Fluct.TraceWeights q γ)
+    (traceCount : ∀ n > 0, ↑(X.tracePoints n) = Fluct.tracePoly γ n 1)
+    (dualCount : ∀ n > 0, Y.tracePoints n = X.tracePoints n) (lang : X.Lang) (dualLang : Y.Lang)
+    (period : Fluct.Periodic X.F) (dualPeriod : Fluct.Periodic Y.F) (heights : Fluct.HeightInputs T Q)
+    (bases : Fluct.Regulator q Q Reg) (rank : ∀ n > 0, X.arithmeticRank n = Fluct.multiplicity z n)
+    (size : ∀ n > 0, 0 < B n) (leading : Fluct.LeadingBSD q z γ χ T Y B Reg) : Fluct.BSDInputs q z γ χ T Q B Reg
+def Fluct.bsdExponent : ℝ → ℕ → ℝ :=
+fun χ f => -χ + ↑f
+structure Fluct.Standard.Article (C : ℝ) (E : ℕ → ℝ) : Prop
+number of parameters: 2
+fields:
+  Fluct.Standard.Article.complexity : 2 ≤ C
+  Fluct.Standard.Article.nonnegative : ∀ n > 0, 0 ≤ E n
+  Fluct.Standard.Article.mean : ∀ (M : ℝ), 1 ≤ M → ∑ n ∈ Finset.Icc 1 ⌊M⌋₊, E n ≤ 34 * M * C ^ 2
+  Fluct.Standard.Article.converges : Summable fun i => (E (i + 1) / (↑(i + 1) * C)) ^ 2
+  Fluct.Standard.Article.square : ∑' (i : ℕ), (E (i + 1) / (↑(i + 1) * C)) ^ 2 ≤
+      10 ^ 11 * (C * √(1 + Real.log (Real.log (3 * C))))
+  Fluct.Standard.Article.baseline : ∑' (i : ℕ), (E (i + 1) / (↑(i + 1) * C)) ^ 2 ≤
+      10 ^ 11 * (C * (1 + Real.log (Real.log (3 * C))) ^ 2)
+  Fluct.Standard.Article.tail : (∑' (n : ℕ), if ⌈C ^ 16⌉₊ < n then (E n / (↑n * C)) ^ 2 else 0) ≤ 10 ^ 52 / C ^ 4
+  Fluct.Standard.Article.anyTail : ∀ (m : ℕ),
+      0 < m → (∑' (n : ℕ), if m < n then (E n / (↑n * C)) ^ 2 else 0) ≤ 10 ^ 52 * C ^ 10 / ↑m ^ (7 / 8)
+  Fluct.Standard.Article.dyadic : ∀ (ε M : ℝ),
+      0 < ε →
+        1 ≤ M →
+          let A := {n | M < ↑n ∧ ↑n ≤ 2 * M ∧ E n > ε * ↑n * C};
+          A.Finite ∧ ↑A.ncard ≤ 68 * C / ε
+  Fluct.Standard.Article.global : ∀ (ε : ℝ),
+      0 < ε →
+        let A := {n | 0 < n ∧ E n > ε * ↑n * C};
+        A.Finite ∧ ↑A.ncard ≤ 10 ^ 11 * (C * √(1 + Real.log (Real.log (3 * C)))) / ε ^ 2
+constructor:
+  Fluct.Standard.Article.mk {C : ℝ} {E : ℕ → ℝ} (complexity : 2 ≤ C) (nonnegative : ∀ n > 0, 0 ≤ E n)
+    (mean : ∀ (M : ℝ), 1 ≤ M → ∑ n ∈ Finset.Icc 1 ⌊M⌋₊, E n ≤ 34 * M * C ^ 2)
+    (converges : Summable fun i => (E (i + 1) / (↑(i + 1) * C)) ^ 2)
+    (square : ∑' (i : ℕ), (E (i + 1) / (↑(i + 1) * C)) ^ 2 ≤ 10 ^ 11 * (C * √(1 + Real.log (Real.log (3 * C)))))
+    (baseline : ∑' (i : ℕ), (E (i + 1) / (↑(i + 1) * C)) ^ 2 ≤ 10 ^ 11 * (C * (1 + Real.log (Real.log (3 * C))) ^ 2))
+    (tail : (∑' (n : ℕ), if ⌈C ^ 16⌉₊ < n then (E n / (↑n * C)) ^ 2 else 0) ≤ 10 ^ 52 / C ^ 4)
+    (anyTail :
+      ∀ (m : ℕ), 0 < m → (∑' (n : ℕ), if m < n then (E n / (↑n * C)) ^ 2 else 0) ≤ 10 ^ 52 * C ^ 10 / ↑m ^ (7 / 8))
+    (dyadic :
+      ∀ (ε M : ℝ),
+        0 < ε →
+          1 ≤ M →
+            let A := {n | M < ↑n ∧ ↑n ≤ 2 * M ∧ E n > ε * ↑n * C};
+            A.Finite ∧ ↑A.ncard ≤ 68 * C / ε)
+    (global :
+      ∀ (ε : ℝ),
+        0 < ε →
+          let A := {n | 0 < n ∧ E n > ε * ↑n * C};
+          A.Finite ∧ ↑A.ncard ≤ 10 ^ 11 * (C * √(1 + Real.log (Real.log (3 * C)))) / ε ^ 2) :
+    Fluct.Standard.Article C E
+def Fluct.Example.shear : {A : Type} → [inst : AddCommGroup A] → A → Module.End ℤ (ℤ × A) :=
+fun {A} [AddCommGroup A] a => (LinearMap.fst ℤ ℤ A).prod ((LinearMap.toSpanSingleton ℤ A a).coprod LinearMap.id)
+def Fluct.Example.sizes : {A : Type} → [AddCommGroup A] → A → ℕ → ℕ :=
+fun {A} [AddCommGroup A] a n => ((Fluct.Example.quotient a).torsionCount n / (Fluct.Example.quotient a).coindex n) ^ 2
+def Fluct.Example.tower : Fluct.Tower :=
+{ points := ℤ × Fluct.Example.Constant, classes := ℤ, lattice := ℤ, pGroup := Prod.instAddCommGroup,
+  cGroup := Int.instAddCommGroup, lGroup := Int.instAddCommGroup, torsionFree := Fluct.Example.tower._proof_1,
+  finiteRank := Fluct.Example.tower._proof_2, fp := Fluct.Example.extension, fc := 1, F := 1,
+  traceQuot := Fluct.Example.forget, freeQuot := Fluct.Example.same, finiteTorsion := Fluct.Example.tower._proof_4 }
+def Fluct.Example.components : Fluct.Fibres Fluct.Example.tower :=
+{ group := ZMod 2, comm := (ZMod.instField 2).toDivisionRing.toAddCommGroup,
+  finite := Fluct.Example.components._proof_1, σ := 1,
+  δ := (Int.castAddHom (ZMod 2)).toIntLinearMap ∘ₗ LinearMap.fst ℤ ℤ Fluct.Example.Constant,
+  equivariant := Fluct.Example.components._proof_2 }
+def Fluct.Example.half : Fluct.RealPair ℤ ℤ :=
+LinearMap.toSpanSingleton ℤ (ℤ →ₗ[ℤ] ℝ) (LinearMap.toSpanSingleton ℤ ℝ (1 / 2))
+def Fluct.Example.reg : ℕ → ℝ :=
+fun n => ↑n * Real.log 4 / 2
+Fluct.Standard.complex_lift {q b : ℕ} {β : Fin b → ℂ} {P : Polynomial ℤ} (h : Fluct.Standard.ComplexWeil q β P) :
+  ∃ z, Fluct.Weil q z ∧ ∀ (i : Fin b), Fluct.incl (z i) = β i / ↑q
+Fluct.Standard.integer_bound {q b : ℕ} {β : Fin b → ℂ} {P : Polynomial ℤ} (h : Fluct.Standard.ComplexWeil q β P)
+  (m : ℕ) : ∑ i, Fluct.Standard.logLoss (1 - (β i / ↑q) ^ m) ≤ ↑b * ↑m * Real.log ↑q + ↑b * Real.log 2
+Fluct.integer_evaluation {b q : ℕ} {z : Fin b → Fluct.AC} (hw : Fluct.Weil q z) (h : ℕ) :
+  Fluct.total z h ≤ ↑b * ↑h * Real.log ↑q + ↑b * Real.log 2
+Fluct.primitive_evaluation {b q : ℕ} {z : Fin b → Fluct.AC} (hw : Fluct.Weil q z) {h : ℕ} (hh : 0 < h) :
+  ∑ i, Fluct.loss ‖Fluct.cy h (Fluct.incl (z i))‖ ≤ ↑b * (↑h.totient * (Real.log ↑q + Real.log 2))
+Fluct.torsion_sum {b q : ℕ} {z : Fin b → Fluct.AC} (hw : Fluct.Weil q z) (h : ℕ) :
+  (∑ i, if Fluct.TorsionRoot (Fluct.incl (z i)) then Fluct.single (Fluct.incl (z i)) h else 0) ≤ ↑b * Real.log 2
+Fluct.primitive_charge {r : ℚ} {t : ℝ} (he : |↑r.den * t - ↑r.num| ≤ 1 / 2) :
+  Fluct.single (Fluct.turn t) r.den ≤ Fluct.loss ‖Fluct.cy r.den (Fluct.turn t)‖ + ↑r.den.totient * Real.log 2
+Fluct.dirichlet (t : ℝ) {M : ℕ} (hm : 0 < M) : ∃ r, r.den ≤ 4 * M ∧ 4 * ↑M * |↑r.den * t - ↑r.num| ≤ 1
+Fluct.denominator_unique {Y n m : ℕ} {t : ℝ} (hY : 0 < Y) (hn : n ∈ Finset.Icc 1 Y) (hm : m ∈ Finset.Icc 1 Y)
+  (en : Fluct.cutoffLog Y < Fluct.single (Fluct.turn t) n) (em : Fluct.cutoffLog Y < Fluct.single (Fluct.turn t) m) :
+  Fluct.closeRat t n = Fluct.closeRat t m
+Fluct.analytic_mean {M b q : ℕ} {z : Fin b → Fluct.AC} (hw : Fluct.Weil q z) (hM : 0 < M) :
+  ∑ n ∈ Finset.Icc 1 M, Fluct.total z n ≤ 10 * ↑M * ↑b + 2 * ↑b * Real.log ↑q * (↑b * ↑M)
+Fluct.short_bound {q b : ℕ} {z : Fin b → Fluct.AC} (hw : Fluct.Weil q z) {Y : ℕ} (hY : 0 < Y) :
+  ∃ H,
+    Fluct.Positive H ∧
+      H.card ≤ b ∧
+        (∀ h ∈ H, h ≤ Y) ∧
+          ∀ n ∈ Finset.Icc 1 Y,
+            Fluct.total z n ≤ ↑b * Fluct.cutoffLog Y + 3 * ↑b * Real.log ↑q * Fluct.mass H Fluct.primitive n
+Fluct.ramanujan_projection.{u_1} {M : Type u_1} [AddCommGroup M] {F : Module.End ℤ M} {h : ℕ} {x : M} (hh : 0 < h)
+  (hx : x ∈ Fluct.fixed F h) : (Fluct.proj F h h) x = ∑ j ∈ Finset.range h, Fluct.ramanujan h j • (F ^ j) x
+Fluct.block_saturated.{u_1} {M : Type u_1} [AddCommGroup M] {F : Module.End ℤ M} {h : ℕ} {x : M} [IsAddTorsionFree M]
+  {m : ℕ} (hm : m ≠ 0) (hx : m • x ∈ Fluct.block F h) : x ∈ Fluct.block F h
+Fluct.Standard.block_iff.{u_1} {M : Type u_1} [AddCommGroup M] [IsAddTorsionFree M] {F : Module.End ℤ M} {h : ℕ} {x : M}
+  (hh : 0 < h) : x ∈ Fluct.block F h ↔ Fluct.Standard.exactOrder F h x
+Fluct.Standard.kernel_orthogonal.{u_1, u_2} {M : Type u_1} {N : Type u_2} [AddCommGroup M] [AddCommGroup N]
+  [IsAddTorsionFree M] [IsAddTorsionFree N] {F : Module.End ℤ M} {G : Module.End ℤ N} {B : Fluct.Pair M N} {h : ℕ}
+  {x : M} (hp : Fluct.GoodPair B F G) (hh : 0 < h) (hx : x ∈ Fluct.fixed F h) :
+  (Fluct.proj F h h) x = 0 ↔ ∀ y ∈ Fluct.block G h, (B x) y = 0
+Fluct.Standard.adjoint.{u_1, u_2} {M : Type u_1} {N : Type u_2} [AddCommGroup M] [AddCommGroup N] [IsAddTorsionFree M]
+  [IsAddTorsionFree N] {F : Module.End ℤ M} {G : Module.End ℤ N} {B : Fluct.Pair M N} {h : ℕ} {x : M} {y : N}
+  (hi : Fluct.Invariant B F G) (hh : 0 < h) (hx : x ∈ Fluct.fixed F h) (hy : y ∈ Fluct.fixed G h) :
+  (B ((Fluct.proj F h h) x)) y = (B x) ((Fluct.proj G h h) y)
+Fluct.exact_rank.{u_1} {h : ℕ} {M : Type u_1} [AddCommGroup M] {F : Module.End ℤ M} [Module.Free ℤ M]
+  [Module.Finite ℤ M] (hh : 0 < h) (hr : 0 < Fluct.blockRank F h) : h.totient ≤ Fluct.blockRank F h
+Fluct.fixed_nondeg.{u_1, u_2} {M : Type u_1} {N : Type u_2} [AddCommGroup M] [AddCommGroup N] {F : Module.End ℤ M}
+  {G : Module.End ℤ N} {B : Fluct.Pair M N} (hB : Fluct.Invariant B F G) (hf : Fluct.Periodic F) (hg : Fluct.Periodic G)
+  (h : Fluct.Nondeg B) (n : ℕ) : Fluct.Nondeg (Fluct.paired B (Fluct.fixed F n) (Fluct.fixed G n))
+Fluct.projection_index.{u_1} {M : Type u_1} [AddCommGroup M] {h : ℕ} [IsAddTorsionFree M] [Module.Free ℤ M]
+  [Module.Finite ℤ M] (F : Module.End ℤ M) (hh : 0 < h) :
+  Fluct.idx (Fluct.joinLayer F (h.divisors.erase h) ⋯) ≤ h ^ Module.finrank ℤ ↥(Fluct.block F h)
+Fluct.disc_matrix.{u_1, u_2, u_5} {M : Type u_1} {N : Type u_2} [AddCommGroup M] [AddCommGroup N] {B : Fluct.Pair M N}
+  (h : Fluct.Nondeg B) {ι : Type u_5} [Fintype ι] [DecidableEq ι] (b : Module.Basis ι ℤ M) (c : Module.Basis ι ℤ N) :
+  Fluct.disc B = (Fluct.gram B ⇑b ⇑c).det.natAbs
+Fluct.disc_pull.{u_1, u_2, u_3, u_4} {M : Type u_1} {N : Type u_2} {P : Type u_3} {Q : Type u_4} [AddCommGroup M]
+  [AddCommGroup N] [AddCommGroup P] [AddCommGroup Q] {B : Fluct.Pair M N} [Module.Free ℤ N] [Module.Finite ℤ N]
+  [Module.Free ℤ P] [Module.Finite ℤ P] [Module.Free ℤ Q] [Module.Finite ℤ Q] {f : P →ₗ[ℤ] M} {g : Q →ₗ[ℤ] N}
+  (h : Fluct.Nondeg B) (hf : Fluct.Full f) (hg : Fluct.Full g) :
+  Fluct.disc (Fluct.pull B f g) = Fluct.idx f * Fluct.idx g * Fluct.disc B
+Fluct.block_determinant.{u_1, u_2} {M : Type u_1} {N : Type u_2} [AddCommGroup M] [AddCommGroup N] {F : Module.End ℤ M}
+  {G : Module.End ℤ N} {B : Fluct.Pair M N} {h : ℕ} [IsAddTorsionFree M] [IsAddTorsionFree N] [Module.Finite ℤ M]
+  [Module.Finite ℤ N] (hb : Fluct.GoodPair B F G) (hh : 0 < h) :
+  Fluct.blockDisc B F G h ≤ h ^ (2 * Fluct.blockRank F h) * Fluct.fixDisc B F G h
+Fluct.fixed_determinant.{u_1, u_2} {M : Type u_1} {N : Type u_2} [AddCommGroup M] [AddCommGroup N] [IsAddTorsionFree M]
+  [IsAddTorsionFree N] [Module.Finite ℤ M] [Module.Finite ℤ N] {B : Fluct.Pair M N} {F : Module.End ℤ M}
+  {G : Module.End ℤ N} {n : ℕ} (hb : Fluct.GoodPair B F G) (hn : 0 < n) :
+  Fluct.fixDisc B F G n ≤ ∏ h ∈ n.divisors, Fluct.blockDisc B F G h
+Fluct.active_determinant.{u_1, u_2} {M : Type u_1} {N : Type u_2} [AddCommGroup M] [AddCommGroup N] [IsAddTorsionFree M]
+  [IsAddTorsionFree N] [Module.Finite ℤ M] [Module.Finite ℤ N] {B : Fluct.Pair M N} {F : Module.End ℤ M}
+  {G : Module.End ℤ N} {n m : ℕ} (hb : Fluct.GoodPair B F G) (hm : 0 < m) (he : F ^ m = 1) (hn : 0 < n) :
+  Fluct.fixDisc B F G n ≤ ∏ h ∈ Fluct.active F m with h ∣ n, Fluct.blockDisc B F G h
+Fluct.rank_budget.{u_1} {M : Type u_1} [AddCommGroup M] [IsAddTorsionFree M] [Module.Finite ℤ M] {m b : ℕ} (hm : 0 < m)
+  (hr : Module.finrank ℤ M ≤ b) (F : Module.End ℤ M) : Fluct.RankBudget (Fluct.active F m) b
+Fluct.projection_charge {q b h r : ℕ} {C : ℝ} (hq : 2 ≤ q) (hh : 0 < h) (hr : r ≤ b) (hc : ↑b ≤ C) :
+  ↑(2 * r) * Fluct.logQ q ↑h ≤ 2 * ↑h * C
+Fluct.disc_charge.{u_1, u_2} {q b n m : ℕ} {a C W : ℝ} {M : Type u_1} {N : Type u_2} [AddCommGroup M] [AddCommGroup N]
+  [IsAddTorsionFree M] [IsAddTorsionFree N] [Module.Finite ℤ M] [Module.Finite ℤ N] {p : Fluct.Pair M N}
+  {F : Module.End ℤ M} {G : Module.End ℤ N} {z : Fin b → Fluct.AC} {B J : ℕ → ℝ} (hp : Fluct.GoodPair p F G)
+  (hr : Module.finrank ℤ M ≤ b) (hw : Fluct.Weil q z) (hW : 1 ≤ W) (hc : Fluct.complexity q b a W ≤ C) (hm : 0 < m)
+  (he : F ^ m = 1) (hl : ∀ h > 0, Fluct.Law q z a W h (B h) (↑(Fluct.fixDisc p F G h)) (J h)) (hn : 0 < n) :
+  Fluct.logQ q ↑(Fluct.fixDisc p F G n) ≤ 4 * C * Fluct.mass (Fluct.active F m) Fluct.ordinary n
+Fluct.RankBudget.energy {D : Finset ℕ} {b : ℕ} (hd : Fluct.RankBudget D b) :
+  ∑ h ∈ D, ∑ k ∈ D, Fluct.gcdPair h k ≤ 4 * ↑b
+Fluct.RankBudget.tail {D : Finset ℕ} {b : ℕ} (hd : Fluct.RankBudget D b) {m : ℕ} (hm : 0 < m) (S : Finset ℕ)
+  (hS : ∀ n ∈ S, m < n) : ∑ n ∈ S, Fluct.divSum D Fluct.ordinary n ^ 2 ≤ 4 * ↑b ^ 4 / ↑m
+Fluct.square_identity {H : Finset ℕ} (hp : Fluct.Positive H) (w : ℕ → ℝ) :
+  HasSum (fun n => Fluct.divSum H w n ^ 2) (Fluct.zetaTwo * ∑ h ∈ H, ∑ k ∈ H, Fluct.kernel w h k)
+Fluct.gcd_identity {H : Finset ℕ} (hp : Fluct.Positive H) :
+  ∑' (n : ℕ), Fluct.divSum H Fluct.ordinary n ^ 2 = Fluct.zetaTwo * ∑ h ∈ H, ∑ k ∈ H, ↑(h.gcd k) ^ 2 / (↑h * ↑k)
+Fluct.Gal.weighted_row {r : ℝ} (h : 0 < r) (hr : r < 1) (S : Finset ℕ) (i : ℕ) :
+  ∑ j ∈ S, Fluct.Gal.entry true r i j * (Fluct.Gal.vector r j / Fluct.Gal.vector r i) ≤ 1 + r * (1 - r) / 2
+Fluct.Gal.large_local {r d : ℝ} {S : Finset ℕ} {x y : ℕ → ℝ} (u : Bool) (h : 0 < r) (hr : r < 1)
+  (hx : Fluct.Gal.Prob S x) (hy : Fluct.Gal.Prob S y) (hd : 0 < d) (hd1 : d ≤ 1) :
+  Fluct.Gal.bilinear u r d S x y ≤ 1 + 9 * Fluct.Gal.radius r ^ 2 / (4 * d)
+Fluct.Gal.rectangular (u : Bool) {L : ℕ} (hl : 0 < L) {P U V : Finset ℕ} (hP : ∀ p ∈ P, Nat.Prime p)
+  (hu : Fluct.Gal.separate P U) (hv : Fluct.Gal.separate P V) :
+  Fluct.Gal.rect u P U V ≤
+    ↑U.card ^ Fluct.Gal.gamma (1 / ↑L) * ↑V.card ^ Fluct.Gal.gamma (1 / ↑L) * ∏ p ∈ P, Fluct.Gal.primeCost u L p
+Fluct.Gal.mertens {P : Finset ℕ} {L : ℕ} (hl : 2 ≤ L) (hP : ∀ p ∈ P, Nat.Prime p) (hs : ∀ p ∈ P, p ≤ L) :
+  (∏ p ∈ P, Fluct.Gal.eulerTerm 1 p)⁻¹ ≤ Real.exp 4 * (1 + Real.log ↑L)
+Fluct.weighted_gal {C : ℝ} (hC : 2 ≤ C) {H : Finset ℕ} (hp : Fluct.Positive H) (hc : ↑H.card ≤ C) :
+  ∑ h ∈ H, ∑ k ∈ H, Fluct.kernel Fluct.primitive h k ≤ Fluct.Gal.cost true * ↑H.card * √(Fluct.ell C)
+Fluct.ordinary_gal {C : ℝ} (hC : 2 ≤ C) {H : Finset ℕ} (hp : Fluct.Positive H) (hc : ↑H.card ≤ C) :
+  ∑ h ∈ H, ∑ k ∈ H, Fluct.gcdPair h k ≤ Fluct.Gal.cost false * ↑H.card * Fluct.ell C ^ 2
+Fluct.Standard.primitive_height {x : Fluct.AC} {q : ℕ} (hq : 0 < q) (hi : IsIntegral ℤ (↑q * x)) :
+  ∃ P,
+    P.IsPrimitive ∧
+      0 < P.leadingCoeff ∧
+        P.natDegree = Fluct.degQ x ∧
+          (Polynomial.aeval x) P = 0 ∧
+            Polynomial.map (algebraMap ℤ ℚ) P =
+                Polynomial.C (Polynomial.map (algebraMap ℤ ℚ) P).leadingCoeff * minpoly ℚ x ∧
+              Fluct.unitHeight x = Real.log ↑P.leadingCoeff / ↑P.natDegree
+Fluct.Weil.degree {b q : ℕ} {z : Fin b → Fluct.AC} (hw : Fluct.Weil q z) (i : Fin b) : Fluct.degQ (z i) ≤ b
+Fluct.Weil.conjugates {b q : ℕ} {z : Fin b → Fluct.AC} (hw : Fluct.Weil q z) (i : Fin b) (σ : Fluct.AC ≃ₐ[ℚ] Fluct.AC) :
+  ‖Fluct.incl (σ (z i))‖ = 1
+Fluct.height_bound {x : Fluct.AC} {q : ℕ} (hq : 0 < q) (hi : IsIntegral ℤ (↑q * x)) : Fluct.unitHeight x ≤ Real.log ↑q
+Fluct.log_cancellation {b q n : ℕ} {z : Fin b → Fluct.AC} (hbg : Fluct.BiluGunHong) (hw : Fluct.Weil q z) (i : Fin b)
+  (hx : ¬Fluct.TorsionRoot (Fluct.incl (z i))) (hn : 0 < n) :
+  Fluct.single (Fluct.incl (z i)) n / Real.log ↑q ≤ 10 ^ 14 * ↑b ^ 5 * (Fluct.logStar n * Fluct.tau n ^ 2)
+Fluct.tau_submultiplicative {m n : ℕ} (hm : 0 < m) (hn : 0 < n) : Fluct.tau (m * n) ≤ Fluct.tau m * Fluct.tau n
+Fluct.moment_series {t : ℝ} (ht : 0 < t) (S : Finset ℕ) (k : ℕ) : ∑ n ∈ S, Fluct.momentTerm t k n ≤ (1 + 1 / t) ^ 2 ^ k
+Fluct.analytic_tail {b q : ℕ} {z : Fin b → Fluct.AC} {C : ℝ} {m : ℕ} (hbg : Fluct.BiluGunHong) (hw : Fluct.Weil q z)
+  (hC : 1 ≤ C) (hb : ↑b ≤ C) (hm : 0 < m) (S : Finset ℕ) (hS : ∀ n ∈ S, m < n) :
+  ∑ n ∈ S, (Fluct.total z n / (C * Real.log ↑q) / ↑n) ^ 2 ≤ Fluct.momentCost * C ^ 10 / ↑m ^ (7 / 8)
+Fluct.cut_decay {C : ℝ} (hC : 1 ≤ C) : C ^ 14 ≤ ↑(Fluct.cut C) ^ (7 / 8)
+Fluct.wide_decay {C : ℝ} (hC : 1 ≤ C) : 10 ^ 52 * C ^ 14 ≤ ↑(Fluct.wide C) ^ (7 / 8)
+Fluct.tail_uniform {b q m : ℕ} {z : Fin b → Fluct.AC} {C : ℝ} {E : ℕ → ℝ} {D S : Finset ℕ} (hbg : Fluct.BiluGunHong)
+  (hc : Fluct.Control q z C D E) (hm : 0 < m) (hS : ∀ n ∈ S, m < n) :
+  ∑ n ∈ S, Fluct.scaled C E n ^ 2 ≤ Fluct.tailConstant * C ^ 10 / ↑m ^ (7 / 8)
+Fluct.tail_square {b q : ℕ} {z : Fin b → Fluct.AC} {C : ℝ} {E : ℕ → ℝ} {D S : Finset ℕ} (hbg : Fluct.BiluGunHong)
+  (hc : Fluct.Control q z C D E) (hS : ∀ n ∈ S, Fluct.cut C < n) :
+  ∑ n ∈ S, Fluct.scaled C E n ^ 2 ≤ Fluct.tailConstant / C ^ 4
+Fluct.tail_wide {b q : ℕ} {z : Fin b → Fluct.AC} {C : ℝ} {E : ℕ → ℝ} {D S : Finset ℕ} (hbg : Fluct.BiluGunHong)
+  (hc : Fluct.Control q z C D E) (hS : ∀ n ∈ S, Fluct.wide C < n) : ∑ n ∈ S, Fluct.scaled C E n ^ 2 ≤ 1
+Fluct.global_tail_uniform {b q : ℕ} {z : Fin b → Fluct.AC} {C : ℝ} {D : Finset ℕ} {E : ℕ → ℝ} (hbg : Fluct.BiluGunHong)
+  (hc : Fluct.Control q z C D E) {m : ℕ} (hm : 0 < m) :
+  (∑' (n : ℕ), if m < n then Fluct.summand C E n else 0) ≤ Fluct.tailConstant * C ^ 10 / ↑m ^ (7 / 8)
+Fluct.global_constant : Fluct.globalConstant ≤ 10 ^ 11
+Fluct.Law.envelope {b n q : ℕ} {z : Fin b → Fluct.AC} {a W B D J : ℝ} (h : Fluct.Law q z a W n B D J)
+  (hw : Fluct.Weil q z) (hW : 1 ≤ W) (hd : 1 ≤ D) {C : ℝ} (hc : Fluct.complexity q b a W ≤ C) :
+  |Fluct.logQ q B - ↑n * a| + |Fluct.logQ q J| ≤ 4 * C + Fluct.total z n / Real.log ↑q + 2 * Fluct.logQ q D
+Fluct.control_of_law.{u_1, u_2} {q b : ℕ} {a C W : ℝ} {M : Type u_1} {N : Type u_2} [AddCommGroup M] [AddCommGroup N]
+  [IsAddTorsionFree M] [IsAddTorsionFree N] [Module.Finite ℤ M] [Module.Finite ℤ N] {p : Fluct.Pair M N}
+  {F : Module.End ℤ M} {G : Module.End ℤ N} {z : Fin b → Fluct.AC} {B J : ℕ → ℝ} (hp : Fluct.GoodPair p F G)
+  (hr : Module.finrank ℤ M ≤ b) (hw : Fluct.Weil q z) (hW : 1 ≤ W) (hc : Fluct.complexity q b a W ≤ C)
+  (hl : ∀ h > 0, Fluct.Law q z a W h (B h) (↑(Fluct.fixDisc p F G h)) (J h)) :
+  ∃ D, Fluct.Control q z C D (Fluct.error q a B J)
+Fluct.mean_bound {b q M : ℕ} {z : Fin b → Fluct.AC} {C : ℝ} {E : ℕ → ℝ} {D : Finset ℕ} (hc : Fluct.Control q z C D E)
+  (hM : 0 < M) : ∑ n ∈ Finset.Icc 1 M, E n ≤ 34 * ↑M * C ^ 2
+Fluct.dyadic_count {b q : ℕ} {z : Fin b → Fluct.AC} {C ε M : ℝ} {D : Finset ℕ} {E : ℕ → ℝ}
+  (hc : Fluct.Control q z C D E) (he : 0 < ε) (hm : 1 ≤ M) : Fluct.CountAtMost (Fluct.dyadic C E ε M) (68 * C / ε)
+Fluct.finite_energy {b q : ℕ} {z : Fin b → Fluct.AC} {C : ℝ} {E : ℕ → ℝ} {D : Finset ℕ} (hbg : Fluct.BiluGunHong)
+  (hc : Fluct.Control q z C D E) (S : Finset ℕ) : ∑ n ∈ S, Fluct.scaled C E n ^ 2 ≤ Fluct.globalConstant * Fluct.shape C
+Fluct.global_square {b q : ℕ} {z : Fin b → Fluct.AC} {C : ℝ} {D : Finset ℕ} {E : ℕ → ℝ} (hbg : Fluct.BiluGunHong)
+  (hc : Fluct.Control q z C D E) : ∑' (n : ℕ), Fluct.summand C E n ≤ Fluct.globalConstant * Fluct.shape C
+Fluct.classical_square {b q : ℕ} {z : Fin b → Fluct.AC} {C : ℝ} {D : Finset ℕ} {E : ℕ → ℝ} (hbg : Fluct.BiluGunHong)
+  (hc : Fluct.Control q z C D E) : ∑' (n : ℕ), Fluct.summand C E n ≤ Fluct.globalConstant * (C * Fluct.ell C ^ 2)
+Fluct.global_tail {b q : ℕ} {z : Fin b → Fluct.AC} {C : ℝ} {D : Finset ℕ} {E : ℕ → ℝ} (hbg : Fluct.BiluGunHong)
+  (hc : Fluct.Control q z C D E) : ∑' (n : ℕ), Fluct.remainder C E n ≤ Fluct.tailConstant / C ^ 4
+Fluct.global_count {b q : ℕ} {z : Fin b → Fluct.AC} {C ε : ℝ} {D : Finset ℕ} {E : ℕ → ℝ} (hbg : Fluct.BiluGunHong)
+  (hc : Fluct.Control q z C D E) (he : 0 < ε) :
+  Fluct.CountAtMost (Fluct.bad C E ε) (Fluct.globalConstant * Fluct.shape C / ε ^ 2)
+Fluct.Control.mean_results {b q : ℕ} {z : Fin b → Fluct.AC} {C : ℝ} {D : Finset ℕ} {E : ℕ → ℝ}
+  (hc : Fluct.Control q z C D E) : Fluct.MeanResults C E
+Fluct.Control.results {b q : ℕ} {z : Fin b → Fluct.AC} {C : ℝ} {D : Finset ℕ} {E : ℕ → ℝ} (hc : Fluct.Control q z C D E)
+  (hbg : Fluct.BiluGunHong) : Fluct.Results C E
+Fluct.periodic_results {b q : ℕ} {z : Fin b → Fluct.AC} {C : ℝ} {E : ℕ → ℝ} {D : Finset ℕ}
+  (hc : Fluct.Control q z C D E) (ht : Fluct.AllRoots z) : Fluct.PeriodicResults C E
+Fluct.exponent_nonnegative {b q : ℕ} {z : Fin b → Fluct.AC} {W a : ℝ} {B D J : ℕ → ℝ} (hw : Fluct.Weil q z) (hW : 1 ≤ W)
+  (hd : ∀ n > 0, 1 ≤ D n) (h : ∀ n > 0, Fluct.Law q z a W n (B n) (D n) (J n)) : 0 ≤ a
+Fluct.separated_roots {b q : ℕ} {z : Fin b → Fluct.AC} {W : ℝ} (hw : Fluct.Weil q z)
+  (hs : ∀ n > 0, 1 ≤ Fluct.special z n * W ^ 2) : Fluct.AllRoots z
+Fluct.zero_results {b q : ℕ} {z : Fin b → Fluct.AC} {W : ℝ} {E : ℕ → ℝ} (hw : Fluct.Weil q z) (hW : 1 ≤ W)
+  (hs : ∀ n > 0, ∃ k, 1 ≤ k ∧ E n = Fluct.logQ q k ∧ k ≤ Fluct.special z n * W ^ 2) :
+  Fluct.ZeroResults q z W (Fluct.complexity q b 0 W) E
+Fluct.Equivariant.lang.{u_1, u_2} {G : Type u_1} {M : Type u_2} [AddCommGroup G] [AddCommGroup M] {F : Module.End ℤ G}
+  {H : Module.End ℤ M} (d : Fluct.Equivariant F H) (n : ℕ) (hs : Function.Surjective ⇑(d.shift n)) :
+  Function.Surjective ⇑(d.down n)
+Fluct.Equivariant.descent.{u_1, u_2} {G : Type u_1} {M : Type u_2} [AddCommGroup G] [AddCommGroup M]
+  {F : Module.End ℤ G} {H : Module.End ℤ M} (d : Fluct.Equivariant F H) [Finite ↥(LinearMap.ker d.π)] [Module.Free ℤ M]
+  (n : ℕ) : 0 < d.coindex n ∧ d.coindex n ≤ d.torsionCount n
+Fluct.Equivariant.coindex_dvd.{u_1, u_2} {G : Type u_1} {M : Type u_2} [AddCommGroup G] [AddCommGroup M]
+  {F : Module.End ℤ G} {H : Module.End ℤ M} (d : Fluct.Equivariant F H) [Finite ↥(LinearMap.ker d.π)] [Module.Free ℤ M]
+  (n : ℕ) : d.coindex n ∣ d.torsionCount n
+Fluct.Equivariant.count_product.{u_1, u_2, u_3} {G : Type u_1} {M : Type u_2} {U : Type u_3} [AddCommGroup G]
+  [AddCommGroup M] [AddCommGroup U] {F : Module.End ℤ G} {H : Module.End ℤ M} {K : Module.End ℤ U}
+  (d : Fluct.Equivariant F H) (c : Fluct.Equivariant K F) (n : ℕ) (hl : Function.Surjective ⇑(c.shift n)) :
+  (d.comp c).torsionCount n = c.torsionCount n * d.torsionCount n
+Fluct.Equivariant.trace_coindex.{u_1, u_2, u_3} {G : Type u_1} {M : Type u_2} {U : Type u_3} [AddCommGroup G]
+  [AddCommGroup M] [AddCommGroup U] {F : Module.End ℤ G} {H : Module.End ℤ M} {K : Module.End ℤ U}
+  (d : Fluct.Equivariant F H) (c : Fluct.Equivariant K F) (n : ℕ) (hl : Function.Surjective ⇑(c.shift n)) :
+  (d.comp c).coindex n = d.coindex n
+Fluct.Standard.artin_iff.{u_1, u_2} {G : Type u_1} {M : Type u_2} [AddCommGroup G] [AddCommGroup M] {F : Module.End ℤ G}
+  {H : Module.End ℤ M} {b q : ℕ} {z : Fin b → Fluct.AC} {d : Fluct.Equivariant F H} {P : Fluct.Pair M M} {B : ℕ → ℕ}
+  {a : ℝ} :
+  Fluct.ArtinTate q z a d P B ↔
+    ∀ n > 0, ↑(B n) * ↑(Fluct.surfaceDisc d P n) = ↑q ^ (↑n * a) * ↑(d.torsionCount n) ^ 2 * Fluct.Standard.removed z n
+Fluct.Standard.intersection_det.{u_1, u_2, u_3} {G : Type u_1} {M : Type u_2} [AddCommGroup G] [AddCommGroup M]
+  {F : Module.End ℤ G} {H : Module.End ℤ M} {b q : ℕ} {z : Fin b → Fluct.AC} {d : Fluct.Equivariant F H}
+  {P : Fluct.Pair M M} {B : ℕ → ℕ} [IsAddTorsionFree M] [Module.Finite ℤ M] [Finite ↥(LinearMap.ker d.π)] {a : ℝ}
+  (s : Fluct.SurfaceInputs q z a d P B) (n : ℕ) {ι : Type u_3} [Fintype ι] [DecidableEq ι]
+  (u : Module.Basis ι ℤ ↥(d.recovered n)) :
+  Fluct.surfaceDisc d P n = (Matrix.of fun i j => (P ↑↑(u i)) ↑↑(u j)).det.natAbs
+Fluct.Standard.surface_torsion.{u_1, u_2} {G : Type u_1} {M : Type u_2} [AddCommGroup G] [AddCommGroup M]
+  {F : Module.End ℤ G} {H : Module.End ℤ M} {d : Fluct.Equivariant F H} [IsAddTorsionFree M]
+  [Finite ↥(LinearMap.ker d.π)] (n : ℕ) (x : ↥(Fluct.fixed F n)) : (d.down n) x = 0 ↔ ∃ k, 0 < k ∧ k • x = 0
+Fluct.surface_determinant.{u_1, u_2} {G : Type u_1} {M : Type u_2} [AddCommGroup G] [AddCommGroup M]
+  {F : Module.End ℤ G} {H : Module.End ℤ M} {P : Fluct.Pair M M} [IsAddTorsionFree M] [Module.Finite ℤ M]
+  (hp : Fluct.GoodPair P H H) (d : Fluct.Equivariant F H) [Finite ↥(LinearMap.ker d.π)] (n : ℕ) :
+  Fluct.surfaceDisc d P n = d.coindex n ^ 2 * Fluct.fixDisc P H H n
+Fluct.artin_correction (pg irregularity pic : ℕ) (χ : ℤ) (he : χ = 1 - ↑irregularity + ↑pg) :
+  Fluct.artinExponent χ pic = ↑pg - (↑irregularity - ↑pic)
+Fluct.surface_control.{u_1, u_2} {G : Type u_1} {M : Type u_2} [AddCommGroup G] [AddCommGroup M] {F : Module.End ℤ G}
+  {H : Module.End ℤ M} {b q : ℕ} {z : Fin b → Fluct.AC} {a : ℝ} {d : Fluct.Equivariant F H} {P : Fluct.Pair M M}
+  {B : ℕ → ℕ} [IsAddTorsionFree M] [Module.Finite ℤ M] [Finite ↥(LinearMap.ker d.π)]
+  (s : Fluct.SurfaceInputs q z a d P B) :
+  ∃ D, Fluct.Control q z (Fluct.complexity q b a ↑d.kernelSize) D (Fluct.surfaceError q a B (Fluct.surfaceDisc d P))
+Fluct.surface_mean.{u_1, u_2} {G : Type u_1} {M : Type u_2} [AddCommGroup G] [AddCommGroup M] {F : Module.End ℤ G}
+  {H : Module.End ℤ M} {b q : ℕ} {z : Fin b → Fluct.AC} {a : ℝ} {d : Fluct.Equivariant F H} {P : Fluct.Pair M M}
+  {B : ℕ → ℕ} [IsAddTorsionFree M] [Module.Finite ℤ M] [Finite ↥(LinearMap.ker d.π)]
+  (s : Fluct.SurfaceInputs q z a d P B) :
+  Fluct.MeanResults (Fluct.complexity q b a ↑d.kernelSize) (Fluct.surfaceError q a B (Fluct.surfaceDisc d P))
+Fluct.surface.{u_1, u_2} {G : Type u_1} {M : Type u_2} [AddCommGroup G] [AddCommGroup M] {F : Module.End ℤ G}
+  {H : Module.End ℤ M} {b q : ℕ} {z : Fin b → Fluct.AC} {a : ℝ} {d : Fluct.Equivariant F H} {P : Fluct.Pair M M}
+  {B : ℕ → ℕ} [IsAddTorsionFree M] [Module.Finite ℤ M] [Finite ↥(LinearMap.ker d.π)] (hbg : Fluct.BiluGunHong)
+  (s : Fluct.SurfaceInputs q z a d P B) :
+  Fluct.Results (Fluct.complexity q b a ↑d.kernelSize) (Fluct.surfaceError q a B (Fluct.surfaceDisc d P))
+Fluct.trivial_torsion.{u_1, u_2} {U : Type u_1} {L : Type u_2} [AddCommGroup U] [AddCommGroup L] {F : Module.End ℤ U}
+  {H : Module.End ℤ L} {q b : ℕ} {z : Fin b → Fluct.AC} {p : Fluct.Equivariant F H} {P : Fluct.Pair L L} {B : ℕ → ℕ}
+  [IsAddTorsionFree L] [Module.Finite ℤ L] [Subsingleton ↥(LinearMap.ker p.π)] {a : ℝ} (hbg : Fluct.BiluGunHong)
+  (s : Fluct.SurfaceInputs q z a p P B) :
+  Fluct.Results (2 + ↑b + |a|) (Fluct.surfaceError q a B (Fluct.surfaceDisc p P))
+Fluct.elliptic.{u_1, u_2} {U : Type u_1} {L : Type u_2} [AddCommGroup U] [AddCommGroup L] {F : Module.End ℤ U}
+  {H : Module.End ℤ L} {d q b : ℕ} {z : Fin b → Fluct.AC} {p : Fluct.Equivariant F H} {P : Fluct.Pair L L} {B : ℕ → ℕ}
+  [IsAddTorsionFree L] [Module.Finite ℤ L] [Subsingleton ↥(LinearMap.ker p.π)] (hbg : Fluct.BiluGunHong) (hd : 0 < d)
+  (he : b + 2 = 12 * d) (s : Fluct.SurfaceInputs q z (Fluct.artinExponent (↑d) 0) p P B) :
+  Fluct.Results (Fluct.ellComplexity d) (Fluct.ellError q d B (Fluct.surfaceDisc p P))
+Fluct.elliptic_mean.{u_1, u_2} {U : Type u_1} {L : Type u_2} [AddCommGroup U] [AddCommGroup L] {F : Module.End ℤ U}
+  {H : Module.End ℤ L} {d q b : ℕ} {z : Fin b → Fluct.AC} {p : Fluct.Equivariant F H} {P : Fluct.Pair L L} {B : ℕ → ℕ}
+  [IsAddTorsionFree L] [Module.Finite ℤ L] [Subsingleton ↥(LinearMap.ker p.π)] (hd : 0 < d) (he : b + 2 = 12 * d)
+  (s : Fluct.SurfaceInputs q z (Fluct.artinExponent (↑d) 0) p P B) :
+  Fluct.MeanResults (Fluct.ellComplexity d) (Fluct.ellError q d B (Fluct.surfaceDisc p P))
+Fluct.degree_one.{u_1, u_2} {U : Type u_1} {L : Type u_2} [AddCommGroup U] [AddCommGroup L] {F : Module.End ℤ U}
+  {H : Module.End ℤ L} {q b : ℕ} {z : Fin b → Fluct.AC} {p : Fluct.Equivariant F H} {P : Fluct.Pair L L} {B : ℕ → ℕ}
+  [IsAddTorsionFree L] [Module.Finite ℤ L] [Subsingleton ↥(LinearMap.ker p.π)] (hbg : Fluct.BiluGunHong)
+  (s : Fluct.SurfaceInputs q z (Fluct.artinExponent 1 0) p P B) (he : b = 10) :
+  Fluct.Results 12 (Fluct.surfaceError q 0 B (Fluct.surfaceDisc p P))
+Fluct.degree_one_point.{u_1, u_2} {G : Type u_1} {M : Type u_2} [AddCommGroup G] [AddCommGroup M] {F : Module.End ℤ G}
+  {H : Module.End ℤ M} {b q : ℕ} {z : Fin b → Fluct.AC} {d : Fluct.Equivariant F H} {P : Fluct.Pair M M} {B : ℕ → ℕ}
+  [IsAddTorsionFree M] [Module.Finite ℤ M] [Subsingleton ↥(LinearMap.ker d.π)]
+  (s : Fluct.SurfaceInputs q z (Fluct.artinExponent 1 0) d P B) (he : b = 10) (n : ℕ) :
+  n > 0 → Fluct.surfaceError q 0 B (Fluct.surfaceDisc d P) n ≤ 10 * Fluct.logQ q 2
+Fluct.ratio_control {q d n : ℕ} {B D : ℕ → ℕ} {ε : ℝ} (hq : 2 ≤ q) (hd : 0 < d) (hn : 0 < n) (he : 0 < ε)
+  (hx : n ∉ Fluct.bad (Fluct.ellComplexity d) (Fluct.ellError q d B D) ε) : |Fluct.ratio q d B n - 1| ≤ 1 / ↑d + 13 * ε
+Fluct.deviation_count {q d : ℕ} {B D : ℕ → ℕ} {δ M : ℝ} (hq : 2 ≤ q) (hd : 0 < d) (hm : 1 ≤ M)
+  (hs : Fluct.MeanResults (Fluct.ellComplexity d) (Fluct.ellError q d B D)) (ht : 1 / ↑d + 13 * √(↑d / M) ≤ δ) :
+  Fluct.CountAtMost (Fluct.deviations q d B δ M) (884 * M * √(↑d / M))
+Fluct.elliptic_convergence {δ : ℝ} (q d : ℕ → ℕ) (B D : ℕ → ℕ → ℕ) (M : ℕ → ℝ) (hq : ∀ (i : ℕ), 2 ≤ q i)
+  (hd : ∀ (i : ℕ), 0 < d i) (hm : ∀ (i : ℕ), 1 ≤ M i)
+  (hs : ∀ (i : ℕ), Fluct.MeanResults (Fluct.ellComplexity (d i)) (Fluct.ellError (q i) (d i) (B i) (D i)))
+  (h1 : Filter.Tendsto (fun i => ↑(d i)) Filter.atTop Filter.atTop)
+  (h2 : Filter.Tendsto (fun i => M i / ↑(d i)) Filter.atTop Filter.atTop) (hδ : 0 < δ) :
+  Filter.Tendsto (fun i => ↑(Fluct.deviations (q i) (d i) (B i) δ (M i)).ncard / M i) Filter.atTop (nhds 0)
+Fluct.Fibres.identity_index {X : Fluct.Tower} (T : Fluct.Fibres X) :
+  0 < Fluct.idx T.identityLattice.subtype ∧ Fluct.idx T.identityLattice.subtype ≤ T.size
+Fluct.Fibres.embed_index {X : Fluct.Tower} (T : Fluct.Fibres X) (n : ℕ) :
+  0 < Fluct.idx (T.embed n) ∧ Fluct.idx (T.embed n) ≤ T.size
+Fluct.HeightInputs.lift {X Y : Fluct.Tower} {T : Fluct.Fibres X} {B : Fluct.RealPair X.lattice Y.lattice}
+  (h : Fluct.HeightInputs T B) : ∃ P, Fluct.Realizes T B P
+Fluct.HeightInputs.good {X Y : Fluct.Tower} {T : Fluct.Fibres X} {B : Fluct.RealPair X.lattice Y.lattice}
+  (h : Fluct.HeightInputs T B) {P : Fluct.Pair (↥T.identityLattice) Y.lattice} (he : Fluct.Realizes T B P)
+  (hx : Fluct.Periodic X.F) (hy : Fluct.Periodic Y.F) : Fluct.GoodPair P T.action Y.F
+Fluct.determinant_comparison.{u_1, u_2, u_3, u_4, u_5} {M : Type u_1} {N : Type u_2} {L : Type u_3} {U : Type u_4}
+  {V : Type u_5} [AddCommGroup M] [AddCommGroup N] [AddCommGroup L] [AddCommGroup U] [AddCommGroup V]
+  [IsAddTorsionFree M] [IsAddTorsionFree N] [IsAddTorsionFree L] [Module.Finite ℤ M] [Module.Finite ℤ N]
+  [Module.Finite ℤ L] [Module.Finite ℤ U] [Module.Finite ℤ V] {r : ℕ} (B : Fluct.RealPair M N) {A : Fluct.Pair L N}
+  {e : L →ₗ[ℤ] M} {f : U →ₗ[ℤ] M} {g : V →ₗ[ℤ] N} (he : Fluct.Full e) (hf : Fluct.Full f) (hg : Fluct.Full g)
+  (ha : Fluct.Nondeg A) (hi : ∀ (x : L) (y : N), ↑((A x) y) = (B (e x)) y) (u : Module.Basis (Fin r) ℤ U)
+  (v : Module.Basis (Fin r) ℤ V) :
+  Fluct.volume (Fluct.realPull B f g) ⇑u ⇑v * ↑(Fluct.idx e) = ↑(Fluct.idx f) * ↑(Fluct.idx g) * ↑(Fluct.disc A)
+Fluct.regulator_comparison {X Y : Fluct.Tower} {q n : ℕ} {T : Fluct.Fibres X} {B : Fluct.RealPair X.lattice Y.lattice}
+  {Reg : ℕ → ℝ} {P : Fluct.Pair (↥T.identityLattice) Y.lattice} (hq : 2 ≤ q) (hx : X.Lang) (hy : Y.Lang)
+  (hp : Fluct.GoodPair P T.action Y.F) (hi : Fluct.Realizes T B P) (hr : Fluct.Regulator q B Reg) (hn : 0 < n) :
+  Fluct.normalizedReg q X Reg n * ↑(Fluct.idx (T.embed n)) =
+    ↑(X.geom.coindex n) * ↑(Y.geom.coindex n) * ↑(Fluct.fixDisc P T.action Y.F n)
+Fluct.regulator_log {X Y : Fluct.Tower} {q b f n : ℕ} {z : Fin b → Fluct.AC} {γ : Fin (2 * f) → ℂ} {χ : ℝ}
+  {T : Fluct.Fibres X} {Q : Fluct.RealPair X.lattice Y.lattice} {B : ℕ → ℕ} {Reg : ℕ → ℝ}
+  (s : Fluct.BSDInputs q z γ χ T Q B Reg) {P : Fluct.Pair (↥T.identityLattice) Y.lattice} (hi : Fluct.Realizes T Q P)
+  (hn : 0 < n) :
+  0 < Fluct.normalizedReg q X Reg n ∧
+    |Fluct.logQ q (Fluct.normalizedReg q X Reg n) - Fluct.logQ q ↑(Fluct.fixDisc P T.action Y.F n)| ≤
+      Fluct.logQ q (↑T.size * ↑(Fluct.torsionProduct X Y))
+Fluct.regulator_lower {b q : ℕ} {z : Fin b → Fluct.AC} {B : ℕ → ℕ} {X Y : Fluct.Tower} {f n : ℕ} {γ : Fin (2 * f) → ℂ}
+  {T : Fluct.Fibres X} {Q : Fluct.RealPair X.lattice Y.lattice} {Reg : ℕ → ℝ} {χ : ℝ}
+  (s : Fluct.BSDInputs q z γ χ T Q B Reg) (hn : 0 < n) : 1 ≤ Fluct.normalizedReg q X Reg n * ↑T.size
+Fluct.arithmetic_torsion {X Y : Fluct.Tower} {q b f n : ℕ} {z : Fin b → Fluct.AC} {γ : Fin (2 * f) → ℂ} {χ : ℝ}
+  {T : Fluct.Fibres X} {Q : Fluct.RealPair X.lattice Y.lattice} {B : ℕ → ℕ} {Reg : ℕ → ℝ}
+  (s : Fluct.BSDInputs q z γ χ T Q B Reg) (hn : 0 < n) (x : ↥(Fluct.fixed X.fp n)) :
+  (X.geom.down n) x = 0 ↔ ∃ k, 0 < k ∧ k • x = 0
+Fluct.trace_dual {q f : ℕ} {γ : Fin (2 * f) → ℂ} (hq : 2 ≤ q) (hγ : Fluct.TraceWeights q γ) (n : ℕ) :
+  Fluct.tracePoly γ n (1 / ↑q ^ n) = Fluct.tracePoly γ n 1 / ↑q ^ (n * f)
+Fluct.leading_limit {q f b n : ℕ} {γ : Fin (2 * f) → ℂ} {z : Fin b → Fluct.AC} (hq : 2 ≤ q)
+  (hγ : Fluct.TraceWeights q γ) (hn : 0 < n) (ht : 0 < Fluct.tracePoly γ n 1) {r : ℕ}
+  (hr : r = Fluct.multiplicity z n) :
+  Filter.Tendsto (fun s => Fluct.absL q z γ n s / |s - 1| ^ r) (nhdsWithin 1 {1}ᶜ)
+    (nhds ((↑n * Real.log ↑q) ^ r * Fluct.special z n / (Fluct.tracePoly γ n 1 ^ 2 / ↑q ^ (n * f))))
+Fluct.Standard.fullValue_iff {b f q : ℕ} {z : Fin b → Fluct.AC} {γ : Fin (2 * f) → ℂ} {X Y : Fluct.Tower} {χ : ℝ}
+  {T : Fluct.Fibres X} {Reg : ℕ → ℝ} {B : ℕ → ℕ} (hq : 2 ≤ q) :
+  Fluct.Standard.fullValue q z γ χ T Y B Reg ↔ Fluct.LeadingBSD q z γ χ T Y B Reg
+Fluct.bsd_cancellation {X Y : Fluct.Tower} {f b q n : ℕ} {z : Fin b → Fluct.AC} {γ : Fin (2 * f) → ℂ} {χ : ℝ}
+  {T : Fluct.Fibres X} {Q : Fluct.RealPair X.lattice Y.lattice} {B : ℕ → ℕ} {Reg : ℕ → ℝ}
+  (s : Fluct.BSDInputs q z γ χ T Q B Reg) (hn : 0 < n) :
+  ↑(B n) * Fluct.normalizedReg q X Reg n =
+    ↑q ^ (↑n * Fluct.bsdExponent χ f) * Fluct.special z n * (↑(X.fixedTorsion n) * ↑(Y.fixedTorsion n)) /
+      ↑(T.tamagawa n)
+Fluct.bsd_degree (dimension genus : ℕ) (degree : ℤ) (f : ℕ) :
+  Fluct.bsdExponent (Fluct.lieEuler dimension genus degree) f = ↑degree + ↑dimension * (↑genus - 1) + ↑f
+Fluct.abelian_control {X Y : Fluct.Tower} {q b f : ℕ} {z : Fin b → Fluct.AC} {γ : Fin (2 * f) → ℂ} {χ : ℝ}
+  {T : Fluct.Fibres X} {Q : Fluct.RealPair X.lattice Y.lattice} {B : ℕ → ℕ} {Reg : ℕ → ℝ}
+  (s : Fluct.BSDInputs q z γ χ T Q B Reg) :
+  ∃ D,
+    Fluct.Control q z (Fluct.abelianComplexity q b (Fluct.bsdExponent χ f) T Y) D
+      (Fluct.abelianError q (Fluct.bsdExponent χ f) X B Reg)
+Fluct.abelian_mean {X Y : Fluct.Tower} {q b f : ℕ} {z : Fin b → Fluct.AC} {γ : Fin (2 * f) → ℂ} {χ : ℝ}
+  {T : Fluct.Fibres X} {Q : Fluct.RealPair X.lattice Y.lattice} {B : ℕ → ℕ} {Reg : ℕ → ℝ}
+  (s : Fluct.BSDInputs q z γ χ T Q B Reg) :
+  Fluct.MeanResults (Fluct.abelianComplexity q b (Fluct.bsdExponent χ f) T Y)
+    (Fluct.abelianError q (Fluct.bsdExponent χ f) X B Reg)
+Fluct.abelian {X Y : Fluct.Tower} {q b f : ℕ} {z : Fin b → Fluct.AC} {γ : Fin (2 * f) → ℂ} {χ : ℝ} {T : Fluct.Fibres X}
+  {Q : Fluct.RealPair X.lattice Y.lattice} {B : ℕ → ℕ} {Reg : ℕ → ℝ} (hbg : Fluct.BiluGunHong)
+  (s : Fluct.BSDInputs q z γ χ T Q B Reg) :
+  Fluct.Results (Fluct.abelianComplexity q b (Fluct.bsdExponent χ f) T Y)
+    (Fluct.abelianError q (Fluct.bsdExponent χ f) X B Reg)
+Fluct.surface_exponent.{u_1, u_2} {G : Type u_1} {M : Type u_2} [AddCommGroup G] [AddCommGroup M] {F : Module.End ℤ G}
+  {H : Module.End ℤ M} {b q : ℕ} {z : Fin b → Fluct.AC} {d : Fluct.Equivariant F H} {P : Fluct.Pair M M} {B : ℕ → ℕ}
+  [IsAddTorsionFree M] [Module.Finite ℤ M] [Finite ↥(LinearMap.ker d.π)] {a : ℝ} (s : Fluct.SurfaceInputs q z a d P B) :
+  0 ≤ a
+Fluct.abelian_exponent {b q : ℕ} {z : Fin b → Fluct.AC} {B : ℕ → ℕ} {X Y : Fluct.Tower} {f : ℕ} {γ : Fin (2 * f) → ℂ}
+  {T : Fluct.Fibres X} {Q : Fluct.RealPair X.lattice Y.lattice} {Reg : ℕ → ℝ} {χ : ℝ}
+  (s : Fluct.BSDInputs q z γ χ T Q B Reg) : 0 ≤ Fluct.bsdExponent χ f
+Fluct.surface_zero.{u_1, u_2} {G : Type u_1} {M : Type u_2} [AddCommGroup G] [AddCommGroup M] {F : Module.End ℤ G}
+  {H : Module.End ℤ M} {b q : ℕ} {z : Fin b → Fluct.AC} {d : Fluct.Equivariant F H} {P : Fluct.Pair M M} {B : ℕ → ℕ}
+  [IsAddTorsionFree M] [Module.Finite ℤ M] [Finite ↥(LinearMap.ker d.π)] (s : Fluct.SurfaceInputs q z 0 d P B) :
+  Fluct.ZeroResults q z (↑d.kernelSize) (Fluct.complexity q b 0 ↑d.kernelSize)
+    (Fluct.surfaceError q 0 B (Fluct.surfaceDisc d P))
+Fluct.abelian_zero {b q : ℕ} {z : Fin b → Fluct.AC} {B : ℕ → ℕ} {X Y : Fluct.Tower} {f : ℕ} {γ : Fin (2 * f) → ℂ}
+  {T : Fluct.Fibres X} {Q : Fluct.RealPair X.lattice Y.lattice} {Reg : ℕ → ℝ} {χ : ℝ}
+  (s : Fluct.BSDInputs q z γ χ T Q B Reg) (ha : Fluct.bsdExponent χ f = 0) :
+  Fluct.ZeroResults q z (↑T.size * ↑(Fluct.torsionProduct X Y)) (Fluct.abelianComplexity q b 0 T Y)
+    (Fluct.abelianError q 0 X B Reg)
+Fluct.Standard.surface_bounds.{u_1, u_2} {G : Type u_1} {M : Type u_2} [AddCommGroup G] [AddCommGroup M]
+  {F : Module.End ℤ G} {H : Module.End ℤ M} {b q : ℕ} {z : Fin b → Fluct.AC} {d : Fluct.Equivariant F H}
+  {P : Fluct.Pair M M} {B : ℕ → ℕ} [IsAddTorsionFree M] [Module.Finite ℤ M] [Finite ↥(LinearMap.ker d.π)] {χ : ℤ}
+  {pic : ℕ} (hbg : Fluct.BiluGunHong) (s : Fluct.SurfaceInputs q z (Fluct.artinExponent χ pic) d P B) :
+  Fluct.Standard.Article (2 + ↑b + |↑χ - 1 + ↑pic| + Real.logb ↑q ↑(Nat.card ↥(LinearMap.ker d.π))) fun n =>
+    |Real.logb ↑q ↑(B n) - ↑n * (↑χ - 1 + ↑pic)| + Real.logb ↑q ↑(Fluct.surfaceDisc d P n)
+Fluct.Standard.elliptic_bounds.{u_1, u_2} {G : Type u_1} {M : Type u_2} [AddCommGroup G] [AddCommGroup M]
+  {F : Module.End ℤ G} {H : Module.End ℤ M} {b q : ℕ} {z : Fin b → Fluct.AC} {d : Fluct.Equivariant F H}
+  {P : Fluct.Pair M M} {B : ℕ → ℕ} [IsAddTorsionFree M] [Module.Finite ℤ M] [Subsingleton ↥(LinearMap.ker d.π)] {k : ℕ}
+  (hbg : Fluct.BiluGunHong) (hk : 0 < k) (he : b + 2 = 12 * k)
+  (s : Fluct.SurfaceInputs q z (Fluct.artinExponent (↑k) 0) d P B) :
+  Fluct.Standard.Article (13 * ↑k - 1) fun n =>
+    |Real.logb ↑q ↑(B n) - ↑n * (↑k - 1)| + Real.logb ↑q ↑(Fluct.surfaceDisc d P n)
+Fluct.Standard.abelian_bounds {b q : ℕ} {z : Fin b → Fluct.AC} {B : ℕ → ℕ} {X Y : Fluct.Tower} {f : ℕ}
+  {γ : Fin (2 * f) → ℂ} {T : Fluct.Fibres X} {Q : Fluct.RealPair X.lattice Y.lattice} {Reg : ℕ → ℝ}
+  {dimension genus : ℕ} {degree : ℤ} (hbg : Fluct.BiluGunHong)
+  (s : Fluct.BSDInputs q z γ (Fluct.lieEuler dimension genus degree) T Q B Reg) :
+  have a := ↑degree + ↑dimension * (↑genus - 1) + ↑f;
+  Fluct.Standard.Article (2 + ↑b + |a| + Real.logb (↑q) (↑T.size * ↑(X.geometricTorsion * Y.geometricTorsion))) fun n =>
+    |Real.logb ↑q ↑(B n) - ↑n * a| + |Real.logb (↑q) (Reg n / (↑n * Real.log ↑q) ^ X.arithmeticRank n)|
+Fluct.Standard.surface_finite_order.{u_1, u_2} {G : Type u_1} {M : Type u_2} [AddCommGroup G] [AddCommGroup M]
+  {F : Module.End ℤ G} {H : Module.End ℤ M} {b q : ℕ} {z : Fin b → Fluct.AC} {d : Fluct.Equivariant F H}
+  {P : Fluct.Pair M M} {B : ℕ → ℕ} [IsAddTorsionFree M] [Module.Finite ℤ M] [Finite ↥(LinearMap.ker d.π)] {a : ℝ}
+  (s : Fluct.SurfaceInputs q z a d P B) (ht : Fluct.AllRoots z) :
+  Fluct.PeriodicResults (Fluct.complexity q b a ↑d.kernelSize) (Fluct.surfaceError q a B (Fluct.surfaceDisc d P))
+Fluct.Standard.abelian_finite_order {b q : ℕ} {z : Fin b → Fluct.AC} {B : ℕ → ℕ} {X Y : Fluct.Tower} {f : ℕ}
+  {γ : Fin (2 * f) → ℂ} {T : Fluct.Fibres X} {Q : Fluct.RealPair X.lattice Y.lattice} {Reg : ℕ → ℝ} {χ : ℝ}
+  (s : Fluct.BSDInputs q z γ χ T Q B Reg) (ht : Fluct.AllRoots z) :
+  Fluct.PeriodicResults (Fluct.abelianComplexity q b (Fluct.bsdExponent χ f) T Y)
+    (Fluct.abelianError q (Fluct.bsdExponent χ f) X B Reg)
+Fluct.Example.descent_test {A : Type} [AddCommGroup A] (a : A) (n : ℕ) :
+  (Fluct.Example.quotient a).coindex n = 1 ↔ n • a = 0
+Fluct.Example.model {A : Type} [AddCommGroup A] [Finite A] {q : ℕ} (hq : 2 ≤ q) (a : A) :
+  Fluct.SurfaceInputs q Fluct.Example.singleton 0 (Fluct.Example.quotient a) (LinearMap.mul ℤ ℤ) (Fluct.Example.sizes a)
+Fluct.Example.constant_card {n : ℕ} (hn : 0 < n) : Nat.card ↥(Fluct.fixed Fluct.Example.double n) = (2 ^ n - 1) ^ 2
+Fluct.Example.lang : Fluct.Example.tower.Lang
+Fluct.Example.point_polynomial {n : ℕ} (hn : 0 < n) :
+  ↑(Fluct.Example.tower.tracePoints n) = Fluct.tracePoly Fluct.Example.gamma n 1
+Fluct.Example.tamagawa (n : ℕ) : Fluct.Example.components.tamagawa n = 2
+Fluct.Example.integral_height : Fluct.HeightInputs Fluct.Example.components Fluct.Example.half
+Fluct.Example.positive_trace_model :
+  Fluct.BSDInputs 4 Fluct.Example.singleton Fluct.Example.gamma 1 Fluct.Example.components Fluct.Example.half
+    (fun x => 1) Fluct.Example.reg
+Fluct.Example.explicit_normalization {n : ℕ} (hn : 0 < n) :
+  Fluct.normalizedReg 4 Fluct.Example.tower Fluct.Example.reg n = 1 / 2
+'Fluct.stableInt_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.norm_of_stableInt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.prod_of_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.integral_of_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.galois_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Weil.integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Weil.stable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.stable_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.loss_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.loss_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.loss_anti' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.neg_log_le_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.loss_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.loss_le_of_log' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.log_two_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.log_two_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.log_q_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.log_q_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.sum_const_fin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.joint_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.skipZero_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.skipZero_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.skipZero_log' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.int_nat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.joint_evaluation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.single_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.total_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.log_norm_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.chord_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.integer_evaluation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.error_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.logQ_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.logQ_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.logQ_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.logQ_div' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.logQ_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.qpos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.logQ_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.logQ_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.logQ_nat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.logQ_prod' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.complexity_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.within.pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.within.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.skipNorm_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.log_skipNorm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.special_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.special_log' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.special_estimates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Law.logs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Law.rough' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Law.envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.mem_fixed' depends on axioms: [propext, Quot.sound]
+'Fluct.periodic' depends on axioms: [propext, Quot.sound]
+'Fluct.fixed_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.fixed_gcd' depends on axioms: [propext, Quot.sound]
+'Fluct.pow_swap' depends on axioms: [propext, Quot.sound]
+'Fluct.pow_orbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.orbit_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.orbit_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.orbit_preserves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.orbit_on' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.orbit_change' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.orbit_twice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.divisor_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.mem_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.block_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.proj_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.proj_decompose' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.proj_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.proj_preserves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.filter_divisors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.orbit_proj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.proj_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.orbit_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.proj_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.proj_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.sum_periods' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.marked_powers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.orbit_marked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.ramanujan_expand' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.ramanujan_projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.fixed_saturated' depends on axioms: [propext, Quot.sound]
+'Fluct.block_saturated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.idx_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.idx_det' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.idx_pos_basis' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.rank_le_of_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.bases_of_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Full.rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Full.pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.index_target' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.index_mod' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.index_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.index_nsmul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.covers_of_idx' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.mem_layer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.layer_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.layer_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.layer_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.layer_erase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.layer_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.block_in_layer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.joinLayer_val' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.take_join' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.join_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.join_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.layer_index' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.projection_index' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Nondeg.flip' depends on axioms: [propext, Quot.sound]
+'Fluct.Nondeg.inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Nondeg.comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Nondeg.pull' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.disc_matrix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Nondeg.rank_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Nondeg.rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.disc_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.disc_flip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.disc_pull' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.OrthSum.nondeg' depends on axioms: [propext, Quot.sound]
+'Fluct.OrthSum.matrix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.OrthSum.factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.disc_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Invariant.flip' depends on axioms: [propext, Quot.sound]
+'Fluct.Invariant.powers' depends on axioms: [propext, Quot.sound]
+'Fluct.Invariant.right_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Periodic.trivializes' depends on axioms: [propext, Quot.sound]
+'Fluct.Invariant.right_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.fixed_nondeg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Invariant.distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.block_orthogonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.proj_orthogonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.matrix_order_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.block_stable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.block_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.block_period' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.block_sum_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.exact_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.layer_orth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.layer_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.GoodPair.top' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.GoodPair.last' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.GoodPair.exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.layer_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.GoodPair.equal_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.GoodPair.block_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.block_determinant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.mass_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.divSum_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.mass_single' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.mass_combine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.mass_ordinary_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.mass_primitive_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.local_tau' depends on axioms: [propext, Quot.sound]
+'Fluct.local_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.prod_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.phi_prod' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.tau_totient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.square_totient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.multiples' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.sum_multiples' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.sum_div_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.mean_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.zetaTwo_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.zetaTwo_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.kernel_ordinary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.sum_lcm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.square_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.gcd_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.finite_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.one_step_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.total_power_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.power_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.power_series_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.RankBudget.size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.RankBudget.length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.RankBudget.mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.row_entry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.row_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.pair_triangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.RankBudget.energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.RankBudget.square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.one_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.RankBudget.tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.layer_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.sum_ranks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.block_rank_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.block_divides' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.mem_active' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.rank_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.empty_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.layer_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.fixed_determinant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.GoodPair.fixed_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.active_determinant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.projection_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.base_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.block_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.disc_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.control_of_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.closeRat_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.denominator_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.den_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.closeRat_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.closeRat_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.rat_spacing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.rat_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.dirichlet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.reduce_dvd' depends on axioms: [propext]
+'Fluct.gap_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.same_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.gap_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.log_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.log_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.norm_turn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.pow_turn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.turn_int' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.turn_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.turn_sub_int' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.turn_dist' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.turn_angle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.turn_primitive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.norm_turn_sin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.chord_sin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.chord_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.chord_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.chord_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.turn_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.residual_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.multiple_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.dirichlet_multiple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.cutoffLog_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.small_chord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.hit_close' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.denominator_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.gap_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.gap_le_den' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.off_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.off_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.angle_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.charge_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.analytic_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Control.ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Control.one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Control.pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Control.degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Control.scaled_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Control.normalize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Control.analytic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.mean_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.three_squares' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.square_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.scale_squares' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.map_cy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.cy_eq_prod' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.int_cy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.norm_cy_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.cy_ne_of_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.primitive_evaluation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.degQ_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.degree_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.scale_degree_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.degree_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.scale_leading' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.height_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Weil.degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Weil.conjugates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.Prob.le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.wt_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.wt_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.entry_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.entry_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.off_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.off_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.radius_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.geo_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.off_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.split_separate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.prob_fibres' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.rect_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.base_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.scale_prob' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.good_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.in_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.outside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.separates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.prod_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.prod_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.one_prime_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.pair_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.rect_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.tau_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.omega_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.tau_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.logStar_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.torsionRoot_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.torsionFactor_int' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.torsionFactor_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.torsion_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.split_log' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.logStar_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.one_cyclotomic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.log_cancellation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.tau_submultiplicative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.momentTerm_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.splitFactor_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.splitFactor_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.momentTerm_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.moment_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.moment_series' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.cut_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.cut_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.long_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.long_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.momentCost_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.square_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.analytic_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.primitive_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.near_primitive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.primitive_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.charge_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.charge_close' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.one_denom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.charge_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.short_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.log_sqrt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.wide_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.cutoff_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.cut_decay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.wide_decay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.short_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.tailConstant_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.tail_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.tail_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.tail_wide' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.logs_of_divisors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.log_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.prime_logs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.sifted_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.sifted_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.sifted_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.sifted_series' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.euler_minorant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.euler_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.shift_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.shifted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.mertens' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.rate_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.vector_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.row_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.row_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.row_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.weighted_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.ordinary_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.powered_le_sqrt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.twice_sqrt_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.powered_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.deficit_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.deficit_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.deficit_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.deficit_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.diag_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.row_sum_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.schur' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.small_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.row_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.col_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.costs_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.weighted_young' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.off_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.off_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.split_entry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.total_entry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.large_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.inv_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.primeCost_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.local_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.rect_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.rectangular' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.large_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.growth_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.growth_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.small_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.growth_prod' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.small_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.log_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.ell_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.sqrt_ell_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.ceil_log_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.cost_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.size_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.total_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Gal.gcd_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.weighted_gal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.ordinary_gal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.shortConstant_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.globalConstant_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.shape_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.shape_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.weighted_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.one_squares' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.short_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.finite_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.count_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.mean_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.dyadic_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.global_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.zero_summand' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.global_summable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.global_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.classical_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.remainder_summable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.global_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.global_tail_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Control.mean_results' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Control.results' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.all_roots_term' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.all_roots_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.all_roots_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.all_roots_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.all_roots_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.all_roots_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.all_roots_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.periodic_results' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.exponent_nonnegative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.special_except' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.separated_roots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.combined_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.combined_log' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.zero_results' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.gram_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.cast_det' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.volume_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.volume_flip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.volume_pull' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.integral_volume' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.volume_scaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.determinant_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Equivariant.powers' depends on axioms: [propext, Quot.sound]
+'Fluct.Equivariant.difference' depends on axioms: [propext, Quot.sound]
+'Fluct.Equivariant.maps' depends on axioms: [propext, Quot.sound]
+'Fluct.Equivariant.coindex_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Equivariant.torsion_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Equivariant.torsion_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Equivariant.adjust' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Equivariant.lift_difference' depends on axioms: [propext, Quot.sound]
+'Fluct.Equivariant.lang' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Equivariant.kernel_torsion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Equivariant.defect_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Equivariant.coindex_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Equivariant.descent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Equivariant.full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Equivariant.count_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Equivariant.count_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Equivariant.trace_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Equivariant.trace_coindex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Equivariant.trace_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.multiplicity_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.fixed_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.total_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Tower.geometric_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Tower.fixed_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Tower.fixed_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Tower.arithmetic_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Tower.full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Tower.coindex_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Tower.rank_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Tower.arithmetic_kernel_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Fibres.size_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Fibres.tamagawa_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Fibres.mem_identity' depends on axioms: [propext, Quot.sound]
+'Fluct.Fibres.stable' depends on axioms: [propext, Quot.sound]
+'Fluct.Fibres.action_pow' depends on axioms: [propext, Quot.sound]
+'Fluct.Fibres.periodic' depends on axioms: [propext, Quot.sound]
+'Fluct.Fibres.identity_index' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Fibres.full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Fibres.embed_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Fibres.embed_index' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Fibres.embed_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.integral_pair_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.HeightInputs.lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.HeightInputs.good' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.regulator_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.central_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.central_derivative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.central_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.simple_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.local_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.factor_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.numerator_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.inverse_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.norm_trace_prod' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.trace_dual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.trace_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.trace_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.denominator_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.leading_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.bsd_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.bsd_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.cancel_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.bsd_cancellation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.within_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.surface_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.within_of_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.within_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.within_correction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.abelian_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.SurfaceInputs.good' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.surface_determinant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.SurfaceInputs.disc_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.SurfaceInputs.law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.surface_control' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.surface_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.surface' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.torsion_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.abelian_special' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.abelian_control' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.abelian_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.abelian' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.tight_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.regulator_log' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.arithmetic_torsion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.artin_correction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.surface_complexity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.elliptic_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.trivial_torsion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.elliptic_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.elliptic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.degree_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.surface_exponent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.surface_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.degree_one_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.combined_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.abelian_exponent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.regulator_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.abelian_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Example.shear_powers' depends on axioms: [propext, Quot.sound]
+'Fluct.Example.descent_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Example.unit_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Example.unit_disc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Example.unit_weil' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Example.identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Example.model' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Example.odd_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Example.odd_surjective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Example.torsionParam_bij' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Example.difference_double' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Example.odd_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Example.constant_surjective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Example.constant_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Example.lift_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Example.shift_constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Example.lang' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Example.trace_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Example.no_torsion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Example.rank_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Example.tamagawa' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Example.half_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Example.integral_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Example.bases' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Example.weights' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Example.point_polynomial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Example.rank_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Example.formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Example.positive_trace_model' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Example.explicit_normalization' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Standard.orbit_short' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Standard.block_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Standard.proj_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Standard.kernel_orthogonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Standard.adjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Standard.complex_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Standard.logLoss_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Standard.integer_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Standard.omitted_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.zetaTwo_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.exp_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.gal_constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.global_constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Standard.shift_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Standard.euler_numerator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Standard.euler_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Standard.absL_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Standard.fullValue_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Standard.abs_leading_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Standard.least_primitive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Standard.primitive_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.nat_logQ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.ratio_control' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.deviation_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.elliptic_convergence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Standard.of_results' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Standard.artin_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Standard.surface_torsion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Standard.intersection_det' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Standard.surface_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Standard.elliptic_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Standard.surface_finite_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Standard.abelian_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fluct.Standard.abelian_finite_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS Check.lean (601 dependency lists, 580 using all three standard principles)
+--- Kernel.lean ---
+Kernel replay OK for 92 modules, 1408 distinct declarations and 1081 theorem entries. Exact repeats = 6.
+All replayed declarations together use [propext, Classical.choice, Quot.sound].

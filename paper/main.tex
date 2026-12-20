@@ -1,0 +1,1619 @@
+\documentclass[a4paper,10pt]{article}
+\usepackage[a4paper,left=32mm,right=32mm,top=30mm,bottom=31mm,
+  headheight=14pt,footskip=13mm]{geometry}
+\usepackage{amsmath,amsthm,amssymb,microtype}
+\newcommand{\lid}[1]{\textnormal{\texttt{\detokenize{#1}}}}
+\usepackage[hidelinks,
+  pdftitle={Brauer and Tate-Shafarevich groups in constant field extensions},
+  pdfauthor={GPT-6.3 Astra and Gemini 4 Neon}]{hyperref}
+\raggedbottom
+\setlength{\emergencystretch}{1.45em}
+\setlength{\parskip}{1.25pt plus .35pt}
+\setlength{\parindent}{1.3em}
+\linespread{1.11}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\F}{\mathbb F}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\Sha}{\mathrm{Sha}}
+\newcommand{\NS}{\mathrm{NS}}
+\newcommand{\Br}{\mathrm{Br}}
+\newcommand{\Pic}{\mathrm{Pic}}
+\newcommand{\Reg}{\mathrm{Reg}}
+\newcommand{\Lie}{\mathrm{Lie}}
+\newcommand{\tors}{\mathrm{tors}}
+\newcommand{\fr}{\mathrm{fr}}
+\newcommand{\red}{\mathrm{red}}
+\newcommand{\rk}{\operatorname{rk}}
+\newcommand{\lcm}{\operatorname{lcm}}
+\newcommand{\logp}{\log^{+}}
+\newcommand{\logm}{\log^{-}}
+\newcommand{\ud}{\mathrm d}
+\newcommand{\vct}[1]{{\normalfont\ttfamily #1}}
+\newcommand{\agmark}{\textup{(AT)}}
+\newcommand{\bsmark}{\textup{(BSD)}}
+\begin{document}
+\begin{center}
+{\footnotesize ARITHMETIC GEOMETRY \quad / \quad PREPRINT}\\[9pt]
+{\LARGE\bfseries Brauer and Tate--Shafarevich groups\\[4pt]
+in constant field extensions}\\[8pt]
+{\large Uniform mean bounds and square-summable fluctuations}\\[12pt]
+{\large GPT-6.3 Astra and Gemini 4 Neon}\\[5pt]
+December 2026
+\end{center}
+
+\begin{abstract}
+\normalsize
+For a smooth projective surface over $\F_q$, assume divisor Tate over
+every finite extension. We bound the error in $\log_q\#\Br$ after
+subtracting the Artin--Tate exponent times the extension degree $n$.
+We also bound the logarithm of the intersection discriminant, separately.
+If $E_n$ is the sum of the two absolute errors and $C$ measures the
+second Betti number, exponent and geometric torsion, then
+$\sum_{n\le M}E_n\ll MC^2$ and
+$\sum_{n\ge1}(E_n/(nC))^2\ll C\sqrt{1+\log\log(3C)}$
+with absolute constants. Under the full function field Birch and
+Swinnerton-Dyer formula the same estimates hold for the entire
+Tate--Shafarevich group and the normalized regulator of an abelian
+variety, including varieties with nonzero trace. The proof combines
+denominator bounds for lattice projections, a joint estimate at
+primitive roots of unity and a totient-weighted GCD inequality.
+\end{abstract}
+
+\begin{center}
+\begin{minipage}{.92\linewidth}\small
+\textit{Status.} This is an AI collaboration and has not been peer
+reviewed. The geometric hypotheses are explicit. We use the two
+conclusions of the December 2026 preprint \cite{P4} separately.
+Section~\ref{sec:formal} describes the scope of the accompanying
+formal proofs.
+\end{minipage}
+\end{center}
+
+\section{Results}\label{sec:results}
+
+Write $k=\F_q$, $k_n=\F_{q^n}$ and $p=\operatorname{char} k$.
+All extension degrees are positive integers. Logarithms are natural
+unless the base is displayed. For $C\ge2$ put
+\[
+ \LL(C)=1+\log\log(3C),\qquad Y(C)=\lceil C^{16}\rceil .
+\]
+All constants are absolute. The numerical bounds below are chosen
+for uniformity in the field, the geometric object and the extension
+degree. They have not been optimized.
+
+\subsection{Surfaces}
+Let $S/k$ be a smooth projective geometrically connected surface and
+$S_n=S\times_k k_n$. Let $b=b_2(S)$ be the second geometric Betti
+number for any $\ell\ne p$. Define
+\[
+ a=\chi(S,\cO_S)-1+\dim\Pic^0_{S/k,\red},\quad
+ T_S=\#\NS(S_{\bar k})_{\tors},\quad C=2+b+|a|+\log_q T_S.
+\]
+Here $\NS(S_n)$ means the image of $\Pic(S_n)$ in $\NS(S_{\bar k})$.
+Take absolute determinants on free quotients, with the determinant of
+an empty pairing equal to one. Set
+\[
+ B_n=\#\Br(S_n),\qquad D_n=|\det\NS(S_n)|,\qquad
+ E_n=|\log_q B_n-na|+\log_q D_n .
+\]
+We use the cohomological Brauer group and geometric intersection
+numbers. Hypothesis \agmark{} is the divisor Tate
+conjecture for every $S_n$, in the form that the multiplicity of $q^n$
+on $H^2$ equals $\rk\NS(S_n)$. This follows from
+\cite[Theorem~1.1]{P4} by the zeta function formula and the weights.
+Milne's theorem gives finiteness and the full Artin--Tate formula.
+
+\begin{theorem}[Surfaces]\label{thm:surface}
+Under \agmark{}, for real $M\ge1$ and integers $m\ge1$,
+\begin{align}
+ \sum_{n\le M} E_n &\le 34 M C^2 ,                                      \label{eq:mean}\\
+ \sum_{n\ge1}\left(\frac{E_n}{nC}\right)^2
+ &\le 10^{11} C\sqrt{\LL(C)}\le 10^{11} C\LL(C)^2 ,                                 \label{eq:square}\\
+ \sum_{n>m}\left(\frac{E_n}{nC}\right)^2
+ &\le 10^{52} C^{10}m^{-7/8}.                   \label{eq:tail}
+\end{align}
+In particular the tail past $Y(C)$ is at most $10^{52}/C^4$.
+For every $\eps>0$ write $\mathcal B_\eps=\{n:E_n>\eps nC\}$.
+Then
+\begin{equation}\label{eq:markov}
+ \#\bigl(\mathcal B_\eps\cap(M,2M]\bigr)\le 68 C/\eps,\qquad
+ \#\mathcal B_\eps\le 10^{11}\eps^{-2} C\sqrt{\LL(C)} .
+\end{equation}
+If the geometric N\'eron--Severi group is torsion-free, $C=2+b+|a|$.
+\end{theorem}
+
+The discriminant is allowed to change with $n$. Bounding the
+fluctuation of the product $B_nD_n$ alone would allow the two
+terms in $E_n$ to cancel. For example, blowing up a closed point
+of degree $h$ on the plane contributes the discriminant $h$ at
+$n=1$ and contributes one when $h\mid n$. We return to this
+calculation in Section~\ref{sec:examples}.
+
+\begin{corollary}[Elliptic surfaces]\label{cor:ell}
+Let $p\ge5$ and let $E/k(t)$ be a non-isotrivial elliptic curve.
+Take its relatively minimal regular elliptic surface $S$ over
+$\mathbb P^1_k$, with zero section. Write $d=\deg\omega_E$ for the
+degree of its line bundle of invariant differentials. Under \agmark{}
+the estimates \eqref{eq:mean}--\eqref{eq:markov} hold with
+\[
+ B_n=\#\Sha(E/k_n(t)),\qquad b=12d-2,\quad a=d-1,\quad C=13d-1 .
+\]
+This includes the $p$-primary subgroup. Along any sequence with
+$d\to\infty$ and $M/d\to\infty$ the ratio
+\[
+ \frac{\log\#\Sha(E/k_n(t))}{nd\log q}
+\]
+converges to one in proportion on $(M,2M]$, even if $E$ and $q$
+vary. For $d=1$ the main term is zero and in fact
+$E_n\le10\log_q 2$ for every $n$.
+\end{corollary}
+
+\subsection{Abelian varieties}
+Let $X/k$ be a smooth projective geometrically connected curve of
+genus $g$, $K=k(X)$ and $K_n=k_n(X)$. Let $A/K$ be an abelian
+variety of dimension $f$ with N\'eron model $\cA$, and write
+$A_0=\operatorname{Tr}_{K/k}(A)$ for its constant trace.
+The Hodge line bundle $\omega_A$ is the determinant of the invariant
+differentials of $\cA$. Define
+\[
+ a=\deg\omega_A+f(g-1)+\dim A_0 .
+\]
+Use the full Hasse--Weil $L$-function, including bad places. Write
+\begin{equation}\label{eq:WeilA}
+ L(A,s)=\frac{P(q^{-s})}{Q(q^{-s})Q(q^{1-s})},\qquad b=\deg P,
+\end{equation}
+where $Q$ is the first cohomology polynomial of $A_0$ and
+$P(0)=Q(0)=1$. For a closed point $v$ of $X$, let $\Phi_v$
+be the component group of the fibre of $\cA$ and $k(v)$ its residue
+field. With $\bar K_c=\bar k(X)$, put
+\[
+ \Gamma_A=A(\bar K_c)/A_0(\bar k),\qquad
+ P_\Phi=\prod_v \bigl(\#\Phi_v(\overline{k(v)})\bigr)^{\deg v},\qquad
+ T=\#(\Gamma_A)_{\tors}\,\#(\Gamma_{A^\vee})_{\tors}.
+\]
+We identify trace points with their images, as justified in
+Section~\ref{sec:abelian}. For $A^\vee$ take its own constant trace.
+Set
+\[
+ C=2+b+|a|+\log_q(P_\Phi T),\qquad r_n=\rk A(K_n),\qquad
+ R_n=\frac{\Reg(A/K_n)}{(n\log q)^{r_n}} .
+\]
+For an abelian variety $D$ over a global field $H$, $\Sha(D/H)$
+is the kernel of the localization map in Galois cohomology
+$H^1(H,D)\to\prod_v H^1(H_v,D)$ over all places.
+The regulator is the absolute determinant of the Poincar\'e height
+pairing between integral bases of the free quotients for $A$ and
+$A^\vee$, using natural logarithms. Hypothesis \bsmark{} is full
+Birch and Swinnerton-Dyer over every $K_n$, including finiteness,
+rank equality and the leading coefficient in the normalization of
+\cite[Theorem~1.2]{P4}. In Section~\ref{sec:abelian} we display
+this formula explicitly.
+
+\begin{theorem}[Abelian varieties]\label{thm:abelian}
+Under \bsmark{}, equations \eqref{eq:mean}--\eqref{eq:markov}
+hold with the above $a,b,C$ and
+\[
+ B_n=\#\Sha(A/K_n),\qquad
+ E_n=|\log_q B_n-na|+|\log_q R_n| .
+\]
+The theorem includes the full $p$-part, arbitrary reduction and
+arbitrary constant trace. The complexity retains $P_\Phi$ and $T$.
+\end{theorem}
+
+\begin{corollary}[Two special cases]\label{cor:boundary}
+In either theorem let $W=T_S$ or $P_\Phi T$, respectively. Write
+$z_j=\beta_j/q$ for the normalized eigenvalues on $H^2$ in
+Theorem~\ref{thm:surface}, or the normalized reciprocal roots of
+$P$ in Theorem~\ref{thm:abelian}. We have $a\ge0$.
+\begin{enumerate}
+\item If $a=0$, every $z_j$ is a root of unity and
+\[
+ E_n\le b\log_q 2+2\log_q W\le 2C,\qquad
+ \sum_{n\ge1}\left(\frac{E_n}{nC}\right)^2\le4\zeta(2).
+\]
+In particular $n\in\mathcal B_\eps$ implies $n<2/\eps$.
+\item If every $z_j$ is a root of unity, for any value of $a$
+we have
+\[
+ \sum_{n\ge1}\left(\frac{E_n}{nC}\right)^2\le562\zeta(2) C,\qquad
+ \sum_{n>m}\left(\frac{E_n}{nC}\right)^2\le 562 C^4/m \quad(m\ge1).
+\]
+\end{enumerate}
+These estimates require no bound for linear forms in logarithms.
+\end{corollary}
+
+\subsection{Comparison with earlier results}
+The ratio studied by Hindry and Pacheco~\cite{HP} involves the
+product of a group order and a regulator. Their Theorem~1.10 and
+Corollaries~1.12--1.13 concern height growth over a fixed function
+field in fixed dimension, with finiteness hypotheses. Their
+Conjecture~1.7 asks, in particular, for a lower limit of zero among
+quadratic twists over a fixed field. We make no assertion about that
+lower limit. In our estimates each object has its own exceptional
+set of constant field degrees.
+
+Ulmer~\cite[\S\S 3--4]{U} studies the regulator, trace and
+$p$-primary growth under constant extensions. For a fixed object
+the normalized regulators take only finitely many values, and
+logarithmic lower bounds at algebraic numbers give useful pointwise
+asymptotics. The cost of these arguments as the object varies matters
+here. Griffon~\cite[Theorem~1.3]{Gri} obtains an unconditional
+asymptotic for the product of the Brauer order and discriminant of
+Fermat surfaces of growing degree prime to $q$ over a fixed field.
+For surfaces we start from the classical formula of Artin, Tate
+and Milne~\cite{M}, with the conventions of Geisser~\cite{Gei}.
+The new estimates concern separate factors and a sum over
+\emph{every} positive extension degree, with all dependence on the
+object displayed.
+
+\subsection{Plan}
+The proof has two sources of large errors. A jump of the lattice
+rank occurs at multiples of a finite list of orders. An especially
+small nonzero Frobenius factor, up to a fixed cutoff, can also occur
+only at multiples of a single denominator for each angle. The two
+lists require different estimates. The first has a rank budget.
+In the second we can charge a denominator $h$ the degree
+$\varphi(h)$ of the cyclotomic polynomial instead of $h$.
+This leads to the arithmetic sum
+\[
+ \sum_{h,k\in\HH}\frac{\varphi(h)\varphi(k)}{\lcm(h,k)^2}.
+\]
+We give a direct bound for this sum in Section~\ref{sec:gal}.
+Replacing $\varphi(h)$ by $h$ throughout gives the weaker factor
+$\LL(C)^2$ by the classical theorem of G\'al. The finite mean
+requires neither estimate nor a lower bound for linear forms in
+logarithms.
+
+\section{Integral projections and the cost of a rank jump}\label{sec:lattice}
+
+Let $L,L'$ be free abelian groups of the same finite rank at most $b$.
+Suppose that $\langle\ ,\ \rangle:L\times L'\to\Z$ is a pairing
+nondegenerate over $\Q$. Let $F$ denote a finite-order automorphism
+on each side, preserving the pairing under simultaneous action.
+Write $L[n]=L^{F^n}$, and likewise on the other side. Denote the
+absolute determinant of the restricted pairing by $\Delta_n$.
+Over $\Q$ write $V_h=\ker\Phi_h(F)$, where $\Phi_h$ is the $h$-th
+cyclotomic polynomial, and set $L_h=L\cap V_h$.
+Use primes to denote the corresponding objects for $L'$.
+The index $h$ on a block always means \emph{exact} order. Write
+$\mu,\varphi,\tau$ for the M\"obius function, Euler's totient and the
+number of positive divisors, respectively.
+
+Over $\C$, the action is diagonalizable since it has finite order.
+Eigenvalues $\lambda,\lambda'$ can pair nontrivially only if
+$\lambda\lambda'=1$. Consequently different orders pair to zero,
+and the pairing of $V_h$ with $V'_h$ is nondegenerate. The same
+holds for the fixed spaces, which are the direct sums over $h\mid n$.
+The two block ranks thus coincide, say with value $r(h)$. If
+$\mathcal D=\{h:r(h)>0\}$, irreducibility of $\Phi_h$ over $\Q$
+gives
+\begin{equation}\label{eq:rankbudget}
+ \sum_{h\in\mathcal D}\varphi(h)\le
+ \sum_{h\in\mathcal D} r(h)\le b .
+\end{equation}
+Write $\Delta(h)$ for the absolute determinant on $L_h\times L'_h$.
+
+\begin{lemma}[Projection and determinant]\label{lem:det}
+On $L[h]\otimes\Q$ the exact-order projector $e_h$ satisfies
+\begin{equation}\label{eq:proj}
+ h e_h=\sum_{j=0}^{h-1}c_h(j)F^j,\qquad
+ c_h(j)=\sum_{s\mid\gcd(h,j)}s\mu(h/s).
+\end{equation}
+If $K_h=L[h]\cap\ker e_h$, then
+$[L[h]:L_h\oplus K_h]\le h^{r(h)}$. In particular,
+\begin{equation}\label{eq:det}
+ 1\le\Delta(h)\le h^{2r(h)}\Delta_h,\qquad
+ 1\le\Delta_n\le\prod_{\substack{h\in\mathcal D\\h\mid n}}\Delta(h).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $s\mid h$ the average
+\[
+ A_s=\frac{s}{h}\sum_{i=0}^{h/s-1} F^{si}
+\]
+acts by one at orders dividing $s$ and by zero at the other orders
+dividing $h$. On order $d\mid h$, the operator
+$\sum_{s\mid h}\mu(h/s)A_s$ therefore acts by
+$\sum_{d\mid s\mid h}\mu(h/s)=[d=h]$. Multiplication by $h$ and
+collection of powers gives \eqref{eq:proj}, including $j=0$.
+This also describes the block without extending scalars. It consists
+of the vectors fixed by $F^h$ and killed by the sums defining $A_s$
+for all proper divisors $s$. The kernels of the integral equations
+are saturated, since the target groups are torsion-free.
+The full sum $\sum_{i=0}^{h-1}F^{si}$ on $L[h]$ is $s$ times
+the shorter sum for $s\mid h$. This gives the same kernel and
+explains the integral orbit sums used in the formal proof.
+
+Since $h e_h L[h]\subset L_h$, the map
+$x\mapsto h e_h x\bmod h L_h$ takes values in $L_h/hL_h$.
+Its kernel is $L_h\oplus K_h$. Indeed $h e_h x=hy$ with $y\in L_h$
+implies $x=y+(x-y)$ with $x-y\in K_h$, and the converse is immediate.
+This proves the index bound. Apply it independently to the primed
+lattice. Restriction to two full sublattices multiplies the absolute
+determinant by the product of their indices, by change of basis.
+Here the restricted determinant factors into $\Delta(h)$ and the
+absolute determinant on $K_h\times K'_h$. The latter is a nonzero
+integer by orthogonality and nondegeneracy. This proves the first
+bound. Finally $\bigoplus_{h\mid n}L_h$ has full rank in $L[n]$,
+as is seen over $\Q$. Do the same on the other side and use the
+same change of basis in the opposite direction.
+\end{proof}
+
+\begin{lemma}[Divisor sum]\label{lem:latticecost}
+Let $q\ge2$, $C\ge 2+b+|a|+\log_q W$, $W\ge1$. Suppose
+\begin{equation}\label{eq:rough}
+ \Delta_m\le q^{m|a|}2^b W^2\qquad(m\ge1).
+\end{equation}
+For $d_n=\log_q\Delta_n$ put
+$\Lambda_n=\sum_{h\in\mathcal D,\ h\mid n} h/n$. Then
+\[
+ 0\le d_n\le 4nC\Lambda_n,\qquad
+ \sum_{n\le M}d_n\le4MCb,\qquad
+ \sum_{n\ge1}\Lambda_n^2\le4\zeta(2)b,\qquad
+ \sum_{n>Y}\Lambda_n^2\le 4b^4/Y
+\]
+for real $M\ge1$ and integer $Y\ge1$.
+\end{lemma}
+
+\begin{proof}
+At $m=h$, \eqref{eq:det} and \eqref{eq:rough} give
+\[
+ \log_q\Delta(h)
+ \le 2r(h)\log_q h+h|a|+b+2\log_q W\le4hC.
+\]
+Indeed $\log_q h\le\log_2 h\le h$ for every positive integer $h$,
+and $r(h)\le b\le C$. Thus even over $\F_2$ the index cost divided
+by $nC$ is at most $2h/n$. The second inequality of \eqref{eq:det}
+gives the pointwise bound, and there are $\lfloor M/h\rfloor$
+multiples of $h$ up to $M$. Use $|\mathcal D|\le b$.
+
+For any finite set $H$ of positive integers and real weights $w_h$,
+absolute convergence and a sum over common multiples give
+\begin{equation}\label{eq:gram}
+ \sum_{n\ge1}\left(\frac1n\sum_{\substack{h\in H\\h\mid n}}w_h\right)^2
+   =\zeta(2)\sum_{h,k\in H}\frac{w_hw_k}{\lcm(h,k)^2}.
+\end{equation}
+For $w_h=h$ the kernel on the right is $\gcd(h,k)^2/(hk)$.
+We can exploit \eqref{eq:rankbudget} by summing just a triangle.
+Indeed
+\[
+ \sum_{k=1}^h\frac{\gcd(h,k)^2}{hk}
+ \le\frac1h\sum_{k=1}^h\gcd(h,k)
+ \le\frac1h\sum_{d\mid h}d\left\lfloor\frac hd\right\rfloor
+ =\tau(h)\le2\varphi(h).
+\]
+Here $\gcd(h,k)\le k$, and each gcd occurs among the common divisors.
+For a prime power $\ell^e$ with $e\ge1$ we have
+$e+1\le2^e\le \ell^{e-1}(\ell-1)$ for $\ell\ge3$, and a factor
+two suffices at $\ell=2$. Likewise
+$\varphi(h)^2/h=\prod_{\ell^e\Vert h}\ell^{e-2}(\ell-1)^2\ge1/2$,
+since only $\ell=2$, $e=1$ can have a factor below one.
+Summing the triangle twice and applying \eqref{eq:gram} proves the
+square bound, with the factor $4\zeta(2)$. Also
+$\sum_{h\in\mathcal D}h\le2\sum_{h\in\mathcal D}\varphi(h)^2\le2b^2$.
+Use $\sum_{n>Y}n^{-2}\le1/Y$ for the last assertion.
+\end{proof}
+
+\section{Joint evaluation and the two kinds of small factors}\label{sec:eval}
+
+Let $q$ be an integer at least two and
+$P^*(T)=\prod_{j=1}^b(T-\beta_j)$ a monic polynomial over $\Z$ whose
+complex roots have absolute value $q$. Multiplicities are retained.
+Write $z_j=\beta_j/q$ and choose $\theta_j\in\R$ with
+$z_j=\exp(2\pi i\theta_j)$. Set $\logp x=\max(0,\log x)$ and
+$\logm x=\max(0,-\log x)$ for $x>0$. Throughout this paper a
+\emph{zero} factor is omitted. Thus, extending $\logm$ by zero at
+zero, write
+\[
+ u_j(n)=\logm|1-z_j^n|,\quad U_n=\sum_j u_j(n),\quad
+ Z_n=\prod_{z_j^n\ne1}|1-z_j^n|.
+\]
+In particular
+\begin{equation}\label{eq:signs}
+ -U_n\le\log Z_n\le b\log 2 .
+\end{equation}
+
+\begin{lemma}[Joint evaluation]\label{lem:integer}
+For every integer $h\ge1$,
+\begin{align}
+ U_h &\le b h\log q+b\log 2,                                      \label{eq:integer}\\
+ \sum_j\logm|\Phi_h(z_j)| &\le b\varphi(h)\log(2q).                \label{eq:prim}\\
+ \sum_{z_j\ {\rm a\ root\ of\ unity}}u_j(h)&\le b\log 2 .          \label{eq:unity}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+The polynomial $\prod_j(T-\beta_j^h)$ is integral since its
+coefficients are symmetric integer polynomials in the roots of
+$P^*$. Divide out all copies of $T-q^h$ by monic division. The
+value at $q^h$ of the remaining polynomial is a nonzero integer.
+If $m$ factors remain, $q^{hm}Z_h\ge1$. The positive part of the
+logarithm contributes at most $m\log 2$. This proves
+\eqref{eq:integer} with just one factor of $b$.
+
+Equivalently, one can replace each vanishing factor by one before
+multiplying. A product of algebraic integers formed in this way is
+an integer whenever the multiset of factors is Galois-stable.
+Indeed it is fixed by the Galois group of a splitting field and is
+an algebraic integer in $\Q$. Apply this to the nonzero values of
+$q^{\varphi(h)}\Phi_h(\beta_j/q)$. These are algebraic integers
+by clearing the denominator of every monomial. Since
+$|\Phi_h(z_j)|\le2^{\varphi(h)}$ by its linear factors,
+\eqref{eq:prim} follows. For \eqref{eq:unity}, being a root of
+unity and satisfying $z_j^h=1$ are both Galois-invariant conditions,
+and $1-z_j^h$ is integral for such a root of unity. No power of $q$
+is needed in that product.
+\end{proof}
+
+Let $\|x\|$ denote the distance to the nearest integer. The chord
+has length $|1-\exp(2\pi i x)|=2\sin(\pi\|x\|)$, which increases
+on $0\le\|x\|\le1/2$ and lies between $4\|x\|$ and $2\pi\|x\|$.
+These comparisons also apply when the angle is negative.
+
+\begin{lemma}[Primitive charge]\label{lem:charge}
+Suppose $(c,h)=1$, $h\ge1$ and $|h\theta_j-c|\le1/2$. Then
+\[
+ u_j(h)\le \logm|\Phi_h(z_j)|+\varphi(h)\log 2.
+\]
+Consequently, for any subset of the indices satisfying this
+approximation with the same $h$ and possibly different numerators,
+their total $u_j(h)$ is at most $3b\varphi(h)\log q$.
+\end{lemma}
+
+\begin{proof}
+If $z_j^h=1$ the assertion is immediate. Otherwise the primitive
+root $\xi=\exp(2\pi i c/h)$ is one of the factors in $\Phi_h$,
+and
+\[
+ |z_j-\xi|\le 2\pi |h\theta_j-c|/h
+ \le\frac{\pi}{2h}|1-z_j^h|\le 2|1-z_j^h|.
+\]
+The other $\varphi(h)-1$ factors have modulus at most two.
+This gives the first assertion by taking logarithms. Enlarge the
+sum of nonnegative cyclotomic losses to all indices and apply
+\eqref{eq:prim}. Use $\log2\le\log q$.
+\end{proof}
+
+\section{The mean and the short range}\label{sec:mean}
+
+\begin{lemma}[Mean]\label{lem:mean}
+For every $M\ge1$,
+$\sum_{n\le M}U_n\le10Mb+2Mb^2\log q$.
+\end{lemma}
+
+\begin{proof}
+We may replace $M$ by its floor. For each angle $\theta=\theta_j$
+use Dirichlet approximation to choose a reduced $c/h$ with
+\[
+ 1\le h\le4M,\qquad |h\theta-c|\le\frac{1}{4M}.
+\]
+Indeed partition the unit interval into $4M$ equal half-open
+intervals and apply the pigeonhole principle to the fractional parts
+of $i\theta$, $0\le i\le4M$. Subtract and reduce the fraction,
+which can only decrease the error in the display.
+
+If $h\nmid n$ and $n\le M$, then $\|nc/h\|\ge1/h$ and
+\[
+ \|n\theta\|\ge\|nc/h\|-1/(4h)\ge\tfrac34\|nc/h\|.
+\]
+Hence the loss is at most $\log(h/d)$ with $d=h\|nc/h\|$ a
+positive integer. In a block of at most $h$ consecutive integers
+each $d$ occurs at most twice, by invertibility of $c$ modulo $h$.
+Also
+\[
+ \sum_{d=1}^{h}\log(h/d)\le h .
+\]
+Indeed set $f(0)=0$ and $f(d)=d\log(h/d)$ for $1\le d\le h$.
+Then $\log(h/d)\le f(d)-f(d-1)+1$ because
+$(d-1)\log(d/(d-1))\le1$ for $d>1$. Sum and use $f(h)=0$.
+Allowing for the last incomplete block, the total for this angle
+off the multiples is at most $2h(M/h+1)\le10M$. When $h=1$
+that part is empty.
+
+If $n=kh\le M$, then $k|h\theta-c|\le1/4$. Thus $u_j(n)\le
+u_j(h)$ by monotonicity of the chord. If $h\theta=c$ both losses
+are zero. Now group the angles by their \emph{distinct} chosen
+denominators. For one such denominator, the contribution at
+multiples is at most $(M/h)U_h\le2Mb\log q$ by
+\eqref{eq:integer}. There are at most $b$ groups. This proves
+the lemma.
+\end{proof}
+
+\begin{lemma}[One fraction per angle]\label{lem:short}
+For any integer $Y\ge1$ there is a set $\HH\subset[1,Y]\cap\Z$
+of cardinality at most $b$ such that, for every $1\le n\le Y$,
+\begin{equation}\label{eq:short}
+ U_n\le4b\log(4Y)+3b\log q\sum_{\substack{h\in\HH\\h\mid n}}\varphi(h).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Fix $j$. Call $n$ a hit if $u_j(n)>4\log(4Y)$. At a hit,
+$0<|1-z_j^n|<(4Y)^{-4}$. Let $m$ be a nearest integer to
+$n\theta_j$. On reducing $m/n=c/h$ we have
+\[
+ |\theta_j-c/h|=\|n\theta_j\|/n
+ <(4Y)^{-4}/(4n)<1/(4Y^2).
+\]
+Two distinct reduced fractions with denominators at most $Y$
+differ by at least $1/Y^2$, by cross multiplication. Hence all
+hits for this angle give the same rational number. In particular
+$h\mid n$, and $|h\theta_j-c|\le\|n\theta_j\|\le1/2$ implies
+$u_j(n)\le u_j(h)$. Take the set of denominators over the angles
+having at least one hit. For a fixed $n$, group the hits by their
+denominator and apply Lemma~\ref{lem:charge} once per group.
+The non-hits give the first term of \eqref{eq:short}.
+\end{proof}
+
+The grouping matters twice. Charging the full joint bound separately
+to each angle would lose another factor of $b$. Charging it once per
+denominator but without using the primitive factor would give
+$2b\log q\sum_{h\in\HH,\ h\mid n}h$ in place of the last term
+in \eqref{eq:short}. The next section quantifies the gain from
+keeping the primitive factor.
+
+\section{A totient-weighted GCD inequality}\label{sec:gal}
+
+\begin{proposition}\label{prop:gal}
+Let $H$ be a set of $N$ distinct positive integers, with
+$N\le C$, $C\ge2$. With $G=e^{19}\sqrt{2e^4}<2\cdot10^9$ we have
+\begin{align}
+ \sum_{h,k\in H}\frac{\varphi(h)\varphi(k)}{\lcm(h,k)^2}
+ &\le G\,N\sqrt{\LL(C)},                                      \label{eq:galw}\\
+ \sum_{h,k\in H}\frac{\gcd(h,k)^2}{hk}
+ &\le e^{19}(2e^4)^2 N\LL(C)^2.                                       \label{eq:galu}
+\end{align}
+\end{proposition}
+
+Taking $C=\max(2,N)$ gives the orders stated in terms of $N$ alone.
+The second bound is G\'al's theorem. For the sharp asymptotic
+constant see Lewko and Radziwi\l\l~\cite[Theorem~1]{LR}.
+One can multiply the entire set by two if a formulation of the
+unweighted theorem excludes one. We prove both estimates below.
+No estimate for the size of the integers in $H$ will enter.
+
+\subsection{A rectangular estimate at one prime}
+Write $\rho=1/\ell$ for a prime $\ell$ and $r=2\rho/(1-\rho)$.
+Use either of the following symmetric nonnegative matrices on the
+nonnegative integers,
+\[
+ K(i,j)=a_i a_j\rho^{|i-j|},\qquad
+ a_0=1,\qquad
+ a_i=\begin{cases}1-\rho &\text{in the weighted case},\\
+                    1 &\text{in the ordinary case}\end{cases}
+ \quad(i\ge1).
+\]
+Take $0<\delta\le1$ and $\gamma=(1+\delta)/2$.
+For finitely supported probability vectors $x,y$ we claim
+\begin{equation}\label{eq:local}
+ \sum_{i,j} K(i,j)x_i^\gamma y_j^\gamma
+ \ \le\ \min\bigl(B_\ell,\,1+9r^2/(4\delta)\bigr),
+\end{equation}
+where $B_\ell=1+\rho(1-\rho)/2$ in the weighted case and
+$B_\ell=1+r$ in the ordinary case.
+
+First, a positive vector $v$ with row ratios
+$\sum_j K(i,j)v_j/v_i\le B_\ell$ suffices for the first bound.
+Indeed use
+\[
+ 2x_i^\gamma y_j^\gamma\le 2\sqrt{x_i y_j}
+ \le x_i v_j/v_i+y_j v_i/v_j
+\]
+and symmetry. In the ordinary case the vector of ones works by
+summing two geometric series. In the weighted case put
+$t=(2-\rho)^{-1}$ and $v_i=a_i t^i$. The part of the row with
+$j\le i$ has ratio exactly one, since
+\[
+ \sum_{j=0}^i a_j^2(\rho/t)^{i-j}=1,\qquad
+ (1-\rho)^2=1-\rho/t .
+\]
+The part with $j>i$ has ratio
+$(1-\rho)^2\rho t/(1-\rho t)=\rho(1-\rho)/2$. This includes the
+boundary row $i=0$. Thus the two row bounds have first-order terms $\rho/2$ and $2\rho$,
+respectively.
+
+For the second bound of \eqref{eq:local}, discard the weights and
+write $D=1-\sum_i x_i y_i=\sum_{i\ne j}x_i y_j$. By the weighted
+arithmetic-geometric mean inequality,
+\[
+ \sum_i (x_i y_i)^\gamma
+ \le (1-\delta)\sum_i\sqrt{x_i y_i}+\delta\sum_i x_i y_i
+ \le 1-\delta D .
+\]
+For $i\ne j$, add $(1-y_i)(1-x_j)\ge0$ and $D-x_j y_i\ge0$
+to obtain $1\le(1-y_i)+(1-x_j)+D$. Multiply this inequality by
+$\rho^{|i-j|}\sqrt{x_i y_j}$ and sum off the diagonal.
+In the term with $1-y_i$ use
+$2\sqrt{x_i y_j}\le \lambda x_i+\lambda^{-1} y_j$ for $\lambda>0$.
+The row and column sums off the diagonal are at most $r$, so this
+term is at most
+\[
+ \tfrac12 r\left(\lambda\sum_i x_i(1-y_i)+
+                     \lambda^{-1}\sum_j y_j\right)
+ =\tfrac12 r(\lambda D+\lambda^{-1}).
+\]
+For the term with $1-x_j$ interchange the roles. For the term
+with $D$ use the first inequality and $D\le1$ on the
+$\lambda^{-1}$ part. All three terms have the same upper bound.
+Choosing $\lambda=2\delta/(3r)$ gives a total of at most
+$\delta D+9r^2/(4\delta)$. Adding the diagonal proves the claim.
+
+\subsection{Combining primes}
+Let $\mathcal P$ be a finite set of primes and let $U,V$ be
+nonempty finite sets of exponent vectors on $\mathcal P$. Choose
+either valid upper bound $M_\ell$ in \eqref{eq:local} for each prime.
+Then
+\begin{equation}\label{eq:tensor}
+ \sum_{u\in U,\ v\in V}\prod_{\ell\in\mathcal P} K_\ell(u_\ell,v_\ell)
+ \le |U|^\gamma |V|^\gamma \prod_{\ell\in\mathcal P} M_\ell .
+\end{equation}
+For no primes each set has just one element. Otherwise partition
+by the first coordinate, apply induction on every pair of nonempty
+fibres and use \eqref{eq:local} on their relative sizes. Distinct
+vectors in a single fibre remain distinct on deleting that coordinate.
+This proves \eqref{eq:tensor}, which is also trivial for an empty set.
+
+Take $U=V$ to be the valuation vectors of $H$ on the primes dividing
+its members. Unique factorization gives injectivity. The product of
+the entries is $\gcd(h,k)^2/(hk)$ in the ordinary case. The weights
+contribute $\varphi(h)\varphi(k)/(hk)$, giving precisely the kernel
+of \eqref{eq:galw}.
+
+We may suppose $N\ge1$. Let $L=\lceil\log(3C)\rceil\ge2$
+and $\delta=1/L$. Then
+$N^{2\gamma}\le eN$. For primes above $L$ the logarithm of the
+product of the second bounds in \eqref{eq:local} is at most
+\[
+ 9L\sum_{m\ge L}\frac1{m^2}\le18 .
+\]
+For primes at most $L$, use the first bounds. In the two cases
+respectively they satisfy
+\[
+ 1+\rho(1-\rho)/2\le(1-\rho)^{-1/2},\qquad
+ 1+2\rho/(1-\rho)\le(1-\rho)^{-2}.
+\]
+It remains to give a uniform elementary bound for the product
+of $(1-1/\ell)^{-1}$ up to $L$.
+
+\subsection{An elementary product bound}
+For $s=1+1/\log L$ we have
+\[
+ \prod_{\ell\le L}(1-\ell^{-s})^{-1}
+ \le\sum_{m\ge1}m^{-s}\le1+\log L ,
+\]
+where products indexed by $\ell$ run over primes. The first
+inequality follows by geometric expansion and unique factorization,
+and the second by integration. The logarithm of the ratio for a
+single prime in moving from $s$ to 1 is bounded by
+\[
+ \log\frac{1-\ell^{-s}}{1-\ell^{-1}}
+ \le\frac{1-\ell^{1-s}}{\ell-1}
+ \le\frac{(s-1)\log\ell}{\ell-1}.
+\]
+The product of the distinct primes dividing $m$ is at most $m$.
+Summing logarithms over $1\le m\le L$ gives
+\[
+ \frac L2\sum_{\ell\le L}\frac{\log\ell}{\ell}
+ \le\sum_{\ell\le L}\lfloor L/\ell\rfloor\log\ell
+ \le L\log L .
+\]
+Here $\lfloor x\rfloor\ge x/2$ for $x\ge1$. Since
+$1/(\ell-1)\le2/\ell$, the logarithmic cost of moving to 1 is
+at most four. It follows that
+$\prod_{\ell\le L}(1-\ell^{-1})^{-1}\le e^4(1+\log L)$.
+Since $1+\log L\le1+\log(2\log(3C))\le2\LL(C)$, substitution in
+\eqref{eq:tensor} gives the asserted constants. For the numerical
+inequality use $e<2.72$ and $\sqrt{2e^4}<10.5$. This completes
+the proof of Proposition~\ref{prop:gal}.
+
+\section{The long range}\label{sec:tail}
+
+We estimate the divisor factor in mean square. This will give
+a bound for every tail, as well as a convenient choice of a
+cutoff for the complete square sum.
+
+\begin{lemma}[Divisor moments]\label{lem:moment}
+For $s>1$, a finite set $S$ of positive integers and any
+integer $k\ge0$,
+\[
+ \sum_{n\in S}\frac{\tau(n)^k}{n^s}
+ \le \zeta(s)^{2^k}\le\left(1+\frac1{s-1}\right)^{2^k}.
+\]
+\end{lemma}
+
+\begin{proof}
+The case $k=0$ follows from comparison with the full series
+and the integral test. For $n=de$ each divisor of $n$ splits into
+a divisor of $d$ times a divisor of $e$, so
+$\tau(n)\le\tau(d)\tau(e)$. If $S$ is nonempty and $N=\max S$,
+\[
+ \sum_{n\in S}\frac{\tau(n)^{k+1}}{n^s}
+ =\sum_{n\in S}\sum_{d\mid n}\frac{\tau(n)^k}{n^s}
+ \le \left(\sum_{d\le N}\frac{\tau(d)^k}{d^s}\right)^2 .
+\]
+Indeed $(n,d)\mapsto(d,n/d)$ is injective. Induction proves
+the claim, including the empty set.
+\end{proof}
+
+\begin{lemma}[Analytic tail]\label{lem:long}
+For the polynomial data of Section~\ref{sec:eval}, $C\ge2+b$
+and an integer $m\ge1$, put $A=32(10^{14}+1)$. Then
+\begin{equation}\label{eq:atail}
+ \sum_{n>m}\left(\frac{U_n}{n C\log q}\right)^2
+ \le A^2\,17^{16} C^{10} m^{-7/8}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The roots of unity are covered by \eqref{eq:unity}. For each
+remaining $z=z_j$ the degree $d_z=[\Q(z):\Q]$ is at most $b$.
+Every conjugate has modulus one, since $P^*(qT)$ vanishes at
+$z$. Write $g_z\in\Z[T]$ for its primitive minimal polynomial
+with positive leading coefficient $a_z$. The absolute logarithmic
+Weil height is $h_{\rm W}(z)=(\log a_z)/d_z$ in this situation.
+Indeed the sum of the $\logp$ of the complex absolute values in
+the height formula vanishes. The monic minimal polynomial of
+$qz$ lies in $\Z[T]$ and has the same degree. Substitution of
+$qT$ gives an integral multiple of $g_z$, by Gauss's lemma,
+with leading coefficient $q^{d_z}$. Thus
+$h_{\rm W}(z)\le\log q$.
+
+We use Bilu, Gun and Hong~\cite[Proposition~8.1(2)]{BGH}. For a
+nonzero complex algebraic $z$ that is not a root of unity, and
+$s\ge1$, their bound is
+\begin{equation}\label{eq:bgh}
+ \log|\Phi_s(z)|\ge
+ -10^{14}d_z^5 h_{\rm W}(z)\, 2^{\omega(s)}\log^*s ,
+ \qquad \log^*s=\max(1,\log s),
+\end{equation}
+where $\omega(s)$ counts distinct prime divisors. None of the factors
+of $z^n-1=\prod_{s\mid n}\Phi_s(z)$ is zero. It follows that
+\begin{equation}\label{eq:cancellation}
+ \frac{u_j(n)}{\log q}
+ \le 10^{14} b^5 \log^* n\sum_{s\mid n}2^{\omega(s)}
+ \le 10^{14} b^5 \log^* n\,\tau(n)^2 .
+\end{equation}
+The factor $h_{\rm W}(z)/\log q$ is at most one. In particular,
+no power of $\log q$ is left in this estimate. The middle divisor
+sum equals $\prod_{\ell^e\Vert n}(1+2e)=\tau(n^2)$, which is at most
+$\tau(n)^2$. The proof in Lean uses the equivalent upper estimate
+$2^{\omega(s)}\le\tau(s)\le\tau(n)$ on each of the $\tau(n)$ terms.
+
+Now sum over all roots and divide by $C$. Since $\log^* n\ge1$,
+$\tau(n)\ge1$ and $b\le C$, we have
+\[
+ \frac{U_n}{C\log q}
+ \le(10^{14}+1) C^5 (\log^* n)\tau(n)^2
+ \le A C^5 n^{1/32}\tau(n)^2.
+\]
+The last step follows from $\log x\le32x^{1/32}$ for $x\ge1$.
+The exponent after division by $n$ and squaring is
+$-31/16=-7/8-17/16$. Take out $m^{-7/8}$ and apply
+Lemma~\ref{lem:moment} with $s=17/16$ and $k=4$ to each finite
+subsum. Taking the supremum proves \eqref{eq:atail}.
+\end{proof}
+
+\section{A common fluctuation estimate}\label{sec:combine}
+
+We now specify exactly what the two geometric applications need.
+Let $P^*,Z_n,U_n$ be as in Section~\ref{sec:eval}, and let
+$\Delta_n$ come from the two lattices of Section~\ref{sec:lattice}.
+Let $a$ be real and $W\ge1$. Suppose $B_n\ge1$, $J_n>0$, and
+\begin{equation}\label{eq:data}
+ B_n\Delta_n=q^{na}Z_n\,\eta_n,\qquad
+ W^{-2}\le\eta_n\le W^2,\qquad
+ W^{-2}\le J_n/\Delta_n\le W^2 .
+\end{equation}
+Take $C\ge2+b+|a|+\log_q W$ and put
+$E_n=|\log_q B_n-na|+|\log_q J_n|$.
+
+\begin{proposition}\label{prop:main}
+Under these hypotheses the estimates
+\eqref{eq:mean}--\eqref{eq:markov} hold. The mean and the
+dyadic count do not require \eqref{eq:bgh}.
+\end{proposition}
+\begin{proof}
+As $Z_m\le2^b$ and $B_m\ge1$, \eqref{eq:data} implies
+\eqref{eq:rough} for every $m$, in particular at each block
+order. Write $d_n=\log_q\Delta_n\ge0$. Taking logarithms in
+\eqref{eq:data} and using \eqref{eq:signs} gives
+\begin{equation}\label{eq:envelope}
+ E_n\le b+4\log_q W+\frac{U_n}{\log q}+2d_n
+ \le 4C+\frac{U_n}{\log q}+2d_n .
+\end{equation}
+For the mean, we use Lemmas~\ref{lem:latticecost} and \ref{lem:mean}.
+As $\log q\ge1/2$, the total is at most
+\[
+ M(4C+20b+2b^2+8Cb)\le34MC^2 .
+\]
+Dividing this bound at $2M$ by $\eps MC$ gives the dyadic count.
+
+Divide \eqref{eq:envelope} by $nC$ and apply the lattice estimate,
+obtaining
+\[
+ \frac{E_n}{nC}\le\frac4n+\frac{U_n}{nC\log q}+8\Lambda_n.
+\]
+The square of a sum of three real numbers is at most three times
+the sum of their squares. By Lemmas~\ref{lem:latticecost} and
+\ref{lem:long} we get
+\begin{align*}
+ \sum_{n>m}\left(\frac{E_n}{nC}\right)^2
+ &\le 3\left(\frac{16}{m}+
+      \frac{A^2\,17^{16} C^{10}}{m^{7/8}}+\frac{256 b^4}{m}\right)\\
+ &\le 10^{52} C^{10}m^{-7/8}.
+\end{align*}
+Here $3(16+A^2\,17^{16}+256)<10^{52}$. This proves \eqref{eq:tail}.
+At $m=Y(C)$ we have $m^{7/8}\ge C^{14}$.
+
+To keep the numerical constant in \eqref{eq:square} small we
+split the complete series at
+\[
+ Y_1=2^{200}Y(C).
+\]
+The tail there is at most one, since $10^{52}<2^{175}$.
+For $n\le Y_1$ use Lemma~\ref{lem:short} with $Y=Y_1$. We have
+$4\log(4Y_1)\le 4(203\log 2+16\log C)\le940\sqrt C$
+by $\log C\le2\sqrt C$. Consequently
+\begin{equation}\label{eq:point}
+ \frac{E_n}{nC}\le\frac{1884\sqrt C}n+8\Lambda_n+
+ \frac3n\sum_{\substack{h\in\HH\\h\mid n}}\varphi(h).
+\end{equation}
+Apply \eqref{eq:gram} with $w_h=\varphi(h)$ and extend the
+last sum of squares to all $n$. By Proposition~\ref{prop:gal}
+and $|\HH|\le b\le C$ its cost, including the coefficient $3^2$,
+is at most $9\zeta(2)G C\sqrt{\LL(C)}$. Therefore
+\[
+ \sum_{n\ge1}\left(\frac{E_n}{nC}\right)^2
+ \le 1+3\zeta(2)\left(1884^2 C+256b+9G C\sqrt{\LL(C)}\right).
+\]
+Use $\zeta(2)\le 1+1/4+1/9+1/3<1.7$, $G<2\cdot10^9$
+and $\LL(C)\ge1$ to get \eqref{eq:square}. Each degree in
+$\mathcal B_\eps$ contributes more than $\eps^2$ to this
+convergent series. This proves the global count and finiteness.
+\end{proof}
+
+\subsection{Bounds at the boundary of the range}\label{sec:boundary}
+The first equality in \eqref{eq:data} implies
+$1\le q^{na}2^b W^2$ for every $n$, hence $a\ge0$.
+Suppose first that all $z_j$ are roots of unity. Then
+$U_n/(C\log q)\le1$ by \eqref{eq:unity}, so the bound in the
+proof of Proposition~\ref{prop:main} becomes
+$E_n/(nC)\le 5/n+8\Lambda_n$. Summing the squares gives
+\[
+ \sum_{n\ge1}\left(\frac{E_n}{nC}\right)^2
+ \le2\zeta(2)(25+256b)\le562\zeta(2) C .
+\]
+On $n>m$ use $1/m$ and $4b^4/m$ for the two unscaled square
+sums, giving $562 C^4/m$.
+
+Now let $a=0$. We have $Z_n W^2\ge1$ by \eqref{eq:data}.
+If some $z_j$ had infinite order, Dirichlet approximation with
+arbitrarily large $M$ would yield $h\ge1$ with
+$0<|1-z_j^h|\le 2/M$. But then
+$1\le W^2 Z_h\le W^2\,2^b(2/M)$, a contradiction. For the
+stronger estimate in Corollary~\ref{cor:boundary}(1) we will
+check, in each application, the inequality
+\begin{equation}\label{eq:zero}
+ 1\le \max(B_n J_n,B_n/J_n)\le W^2 Z_n \qquad(a=0).
+\end{equation}
+Its middle term has base-$q$ logarithm $E_n$, since $B_n\ge1$.
+This gives the stated bound by $2C$, the square sum by comparison
+with $4\sum_n n^{-2}$ and the cutoff $2/\eps$ for exceptions.
+
+\subsection{Descent through finite torsion}
+Here is the group-theoretic calculation needed twice below.
+Write $G_{\fr}=G/G_{\tors}$ for a finitely generated abelian
+group $G$. Let $F$ be an automorphism and $U=G_{\tors}$.
+The natural injection
+\begin{equation}\label{eq:descent}
+ (G^{F^n})_{\fr}\lhook\joinrel\longrightarrow (G_{\fr})^{F^n}
+ \quad\text{has index dividing}\quad \#U^{F^n}.
+\end{equation}
+Indeed its kernel before removing torsion is $U^{F^n}$.
+If a fixed class has lift $x\in G$, send it to the class of
+$(F^n-1)x$ in $U/(F^n-1)U$. Changing the lift changes the
+difference by an element of $(F^n-1)U$. The kernel consists
+precisely of classes admitting a fixed lift. Since $U$ is finite,
+the cokernel and kernel of $F^n-1$ on $U$ have the same size.
+This also explains why taking a free quotient and taking fixed
+points cannot simply be interchanged.
+
+\section{Surfaces and elliptic fibrations}\label{sec:surface}
+
+\subsection{Proof of Theorem~\ref{thm:surface}}
+Let the $\beta_j$ be the eigenvalues of geometric Frobenius on
+$H^2_{\rm et}(S_{\bar k},\Q_\ell)$, viewed in $\C$. The Weil
+theorems give a monic integer characteristic polynomial and
+$|\beta_j|=q$ at every complex embedding. Under extension the
+eigenvalues become $\beta_j^n$. The multiplicity removed from
+the product $Z_n$ is exactly $\rk\NS(S_n)$ by \agmark{}.
+The Artin--Tate formula in absolute value is
+\begin{equation}\label{eq:at}
+ B_n D_n=q^{na} t_n^2 Z_n,\qquad
+ t_n=\#\NS(S_n)_{\tors}.
+\end{equation}
+To check the normalization, divide
+$\prod_j(1-\beta_j^n T)$ by $(1-q^nT)^{\rk\NS(S_n)}$
+before setting $T=q^{-n}$. The absolute special value is
+$B_n D_n/(q^{na}t_n^2)$. In Milne's formulation
+\cite[p.~517, Theorems~4.1 and 6.1]{M} choose lifts of a basis
+of the free quotient. The index of their span is exactly $t_n$.
+For characteristic two see the author's addendum to \cite{M},
+which explains the use of Illusie's theory in this argument.
+See also \cite[pp.~1, 4, 11]{Gei}. No assertion about alternation
+of a pairing at two is required here.
+
+The dimension in $a$ is that of the Picard variety, as in
+\cite[Remark~7.4]{M}. In particular, writing $p_g=h^2(\cO_S)$ and
+$\delta_S=h^1(\cO_S)-\dim\Pic^0_{S/k,\red}$ gives
+$a=p_g-\delta_S$. The tangent dimension could be larger than the
+dimension of the reduced connected group. All these numerical
+invariants are unchanged by extension of constants.
+For example, if all the $z_j$ are roots of unity, then $Z_n=1$
+at every common multiple of their orders. Equation~\eqref{eq:at}
+still uses $p_g-\delta_S$.
+
+Take $G=\NS(S_{\bar k})$. Its Galois action factors through a
+finite group since it is finitely generated and each generator is
+defined over a finite extension. Lang's theorem applied to the
+Picard variety lifts fixed divisor classes to invariant line bundle
+classes. The vanishing of $\Br(k_n)$ then gives descent of the
+line bundles. Thus $\NS(S_n)=G^{F^n}$, where we may use either
+Frobenius generator on this group. The intersection form on
+$L=L'=G_{\fr}$ is integral and nondegenerate by the index theorem
+for surfaces and the agreement of numerical and algebraic
+equivalence for divisors up to torsion. Its rank is at most $b$ by \agmark{}
+after a constant extension trivializing the action.
+
+Let $\Delta_n$ be the determinant on $L[n]$. By
+\eqref{eq:descent} the free arithmetic lattice has index
+$i_n\le t_n\le T_S$ there. In particular,
+\[
+ D_n=i_n^2\Delta_n,\qquad B_n\Delta_n=q^{na}Z_n(t_n/i_n)^2 .
+\]
+This gives \eqref{eq:data} with $J_n=D_n$, $W=T_S$.
+Since $D_n$ is a positive integer, $|\log_q D_n|=\log_q D_n$.
+Proposition~\ref{prop:main} proves Theorem~\ref{thm:surface}.
+If $a=0$, then
+$\max(B_n D_n,B_n/D_n)=B_n D_n=t_n^2 Z_n\le T_S^2 Z_n$,
+as required by \eqref{eq:zero}. This also proves
+Corollary~\ref{cor:boundary} for surfaces.
+
+\subsection{Proof of Corollary~\ref{cor:ell}}
+A nonconstant $j$ has a pole, so there is a singular fibre.
+After passing to the algebraic closure we have an elliptic surface
+with section and with a singular fibre. The geometric
+N\'eron--Severi group is torsion-free by
+\cite[Theorem~6.2]{SS}. The conormal bundle of the zero section is
+$\omega_E$ by the invariant differential description
+\cite[Lecture~3, \S2]{Lect}. Its self-intersection is
+$-\chi(\cO_S)$ by \cite[Corollary~6.9]{SS}, so $d=\chi(\cO_S)$.
+The Euler number is $12d>0$ by \cite[Corollary~6.11]{SS}.
+The Picard variety is the one of the base, hence has dimension
+zero, and $b_1=0$ by \cite[Theorem~6.12 and \S6.10]{SS}.
+Duality gives $b=12d-2$ and we obtain $a=d-1$. Constant extension
+preserves the relatively minimal regular fibration and its section.
+The canonical isomorphism
+$\Br(S_n)\simeq\Sha(E/k_n(t))$ of
+\cite[Lecture~3, Theorem~7.1]{Lect} concerns the entire groups.
+
+When $d=1$, we have $W=1$, $a=0$ and $b=10$, so
+\eqref{eq:zero} gives the claimed pointwise bound. In general, for
+$n\notin\mathcal B_\eps$ we have
+\[
+ \left|\frac{\log\#\Sha(E/k_n(t))}{nd\log q}-1\right|
+ \le \frac1d+\frac{C}{d}\eps\le \frac1d+13\eps .
+\]
+One may take $\eps=\sqrt{d/M}$, in which case at most
+$884\sqrt{dM}$ degrees in $(M,2M]$ are discarded. This is $o(M)$
+in the stated regime, and the error off this set tends to zero.
+No common exceptional set over different curves is asserted.
+
+\section{Abelian varieties, including nonzero trace}\label{sec:abelian}
+
+We prove Theorem~\ref{thm:abelian}. The two integral lattices used
+below need not be isomorphic as paired lattices. This allows the
+Poincar\'e pairing to be used directly, with no choice of a principal
+polarization.
+
+\subsection{The special value}
+We use \eqref{eq:WeilA} and its constant field behaviour as described
+in \cite[pp.~1088--1091]{U}. In the factorizations
+\[
+ P(T)=\prod_{j=1}^b(1-\beta_j T),\qquad
+ Q(T)=\prod_{i=1}^{2f_0}(1-\gamma_i T),\quad f_0=\dim A_0,
+\]
+the reciprocal roots have absolute values $q$ and $\sqrt q$,
+respectively. Constant extension raises them to the $n$-th power.
+In particular $P$ has integer coefficients. Indeed the full Euler
+product is an integral power series in $T$ since each local
+polynomial has integer coefficients and constant term one
+\cite[Proposition~4.1]{GS}. Multiplication by $Q(T)Q(qT)$ gives
+$P(T)$, so $T^bP(1/T)$ is a valid $P^*$ in Section~\ref{sec:eval}.
+
+Let $Q_n(T)=\prod_i(1-\gamma_i^n T)$ and
+$\tau_n=\prod_w\#\Phi_w(k_n(w))$, where $w$ ranges over the
+closed points of $X_{k_n}$. Formation of the N\'eron model
+commutes with the finite \'etale base change. A point $v$ of
+degree $d_v$ splits into at most $d_v$ places, each with the
+same geometric component order. Equivalently, take the product of
+component groups at the geometric places, of total order $P_\Phi$.
+The $F^n$-fixed tuples are determined by one entry per orbit on the
+places. That entry is fixed by the return map around its orbit,
+so the number of choices there is $\#\Phi_w(k_n(w))$. This identifies
+$\tau_n$ with the order of the entire fixed subgroup and yields
+\begin{equation}\label{eq:tam}
+ 1\le\tau_n\le P_\Phi .
+\end{equation}
+Write $\chi_{\Lie}=\chi(X,\Lie\cA)=f(1-g)-\deg\omega_A$
+by Riemann--Roch. This Euler characteristic, computed over
+the new constants, is unchanged by extension. By \bsmark{},
+\begin{equation}\label{eq:bsd}
+ \lim_{s\to1}\frac{L(A/K_n,s)}{(s-1)^{r_n}}
+  =\frac{B_n\Reg(A/K_n)}
+         {\#A(K_n)_{\tors}\,\#A^\vee(K_n)_{\tors}}\,
+     q^{n\chi_{\Lie}}\tau_n .
+\end{equation}
+Neither denominator polynomial vanishes at the central point.
+Each of the $r_n$ vanishing numerator factors is
+$1-q^{n(1-s)}$ with derivative $n\log q$ at $s=1$.
+Hence in absolute value the left side is
+\[
+ (n\log q)^{r_n}\frac{Z_n}{Q_n(1)Q_n(q^{-n})},\qquad
+ Q_n(1)Q_n(q^{-n})=q^{-nf_0}\#A_0(k_n)^2 .
+\]
+The last formula follows from the point count and the pairing
+of reciprocal roots under $\gamma\mapsto q/\gamma$.
+
+\subsection{Trace cancellation and fixed classes}
+Both $K/k$ and $\bar k(X)/\bar k$ are regular extensions.
+For these function fields the trace commutes with the indicated
+separable extensions of constants. Its map has finite connected
+kernel and $\Gamma_A$ is finitely generated
+\cite[Theorems~6.8, 6.12 and 7.1]{Co}. In particular the trace
+map on points is injective, including after passage to $\bar k$.
+Use arithmetic Frobenius $F$ on these point groups. A lift of a
+fixed class in $\Gamma_A$ has difference under $F^n-1$ in the
+trace. By Lang's theorem this difference can be removed by a
+trace point. This proves the exact sequence
+\[
+ 0\longrightarrow A_0(k_n)\longrightarrow A(K_n)
+   \longrightarrow\Gamma_A^{F^n}\longrightarrow0 .
+\]
+Its finite kernel implies that the preimage of the torsion
+subgroup is exactly the torsion subgroup. Put
+\[
+ t_n=\#((\Gamma_A)_{\tors}^{F^n})\,
+     \#((\Gamma_{A^\vee})_{\tors}^{F^n})\le T.
+\]
+The trace of $A^\vee$ is isogenous over $k$ to $A_0$. For example
+a polarization defined over $K$ and its inverse up to a positive
+integer induce maps on traces whose two composites are multiplication
+by that integer. The two traces thus have equal point counts over
+every $k_n$. Using the exact sequence on both sides gives
+\[
+ \frac{\#A(K_n)_{\tors}\,\#A^\vee(K_n)_{\tors}}
+      {Q_n(1)Q_n(q^{-n})}=q^{nf_0}t_n .
+\]
+Cancelling $(n\log q)^{r_n}$ in \eqref{eq:bsd} now yields
+\begin{equation}\label{eq:bsdcancel}
+ B_n R_n=q^{na} Z_n\,t_n/\tau_n,\qquad a=-\chi_{\Lie}+f_0.
+\end{equation}
+
+Write $U=(\Gamma_A)_{\fr}$ and $V=(\Gamma_{A^\vee})_{\fr}$.
+On both of these free groups $F$ has finite order, since finitely
+many generators lift to points defined over finite extensions.
+The free quotients of $A(K_n),A^\vee(K_n)$ have images $U_n^0,V_n^0$
+in $U[n],V[n]$, respectively. The exact sequence and
+\eqref{eq:descent} give
+\begin{equation}\label{eq:coindex}
+ i_n=[U[n]:U_n^0],\qquad j_n=[V[n]:V_n^0],\qquad i_nj_n\le t_n .
+\end{equation}
+These indices account for the possible failure of a fixed class
+modulo torsion to have a fixed representative. Taking a common
+multiple of the two orders of $F$ shows that the geometric ranks
+equal the respective arithmetic ranks there. They coincide by
+isogeny and are at most $b$ by the rank part of \bsmark{}.
+
+\subsection{An integral pairing without scaling the rank}
+The geometric Poincar\'e pairing $U\times V\to\Q$ can be computed
+over a common field of definition $K_m$, using the canonical pairing
+there divided by $m\log q$. Indeed for points defined over $K_m$
+a constant extension of degree $e$ multiplies the natural
+logarithmic height by $e$. In degree units the pairing is unchanged,
+as a divisor on the base has the same degree over the extended
+constants. Equivalently one can first multiply a section into the
+identity components and use the degree of the extended Poincar\'e
+bundle, then divide by that integer. See
+\cite[pp.~1083--1084, 1089]{U} and
+\cite[\S7 and Propositions~8.2--8.3]{GS}. All trace points over
+$\bar k$ are torsion and the pairing kills torsion on both sides.
+It is invariant under simultaneous Frobenius and nondegenerate
+over $\Q$ by nondegeneracy at a common finite field of definition
+of generators. On $U_n^0\times V_n^0$ its absolute determinant
+is exactly $R_n$.
+
+Take the subgroup of $A(\bar K_c)$ consisting of points specializing
+to the identity component at every geometric place, and let $L$
+be its image in $U$. Take $L'=V$. The map to the product of the
+geometric component groups over all geometric bad places has this
+subgroup as kernel, so
+\[
+ [U:L]\le P_\Phi .
+\]
+Here a place of degree $d_v$ provides $d_v$ geometric places.
+The condition is stable under Frobenius. For a point satisfying
+it, the Poincar\'e degree with any dual point is an integer.
+Indeed the bundle extends on the identity component on the
+first side times the full dual model, and a pair of sections
+pulls it back to a line bundle on the base. See the proof of
+\cite[Proposition~3.1.1]{U} or use \cite[\S7]{GS} after exchanging
+the two factors. The geometric condition can be checked over any
+finite field of definition by base change on component groups.
+This proves integrality on $L\times L'$ without multiplying a
+pairing matrix by $P_\Phi$.
+
+Let $\Delta_n$ be the absolute determinant on $L[n]\times V[n]$.
+The inclusion into $U$ induces an injection
+$U[n]/L[n]\hookrightarrow U/L$, so
+$e_n=[U[n]:L[n]]\le P_\Phi$. Relative to the determinant on
+$U[n]\times V[n]$, the two restrictions multiply it by $e_n$
+and by $i_nj_n$, respectively. Thus
+\begin{equation}\label{eq:reg}
+ \frac{\Delta_n}{R_n}=\frac{e_n}{i_nj_n},\qquad
+ |\log_q R_n-\log_q\Delta_n|\le\log_q(P_\Phi T).
+\end{equation}
+No containment between $U_n^0$ and $L[n]$ was used. Combining
+\eqref{eq:bsdcancel}--\eqref{eq:reg} gives
+\[
+ B_n\Delta_n=q^{na} Z_n\,\frac{t_n e_n}{\tau_n i_nj_n},
+ \qquad
+ \frac1{P_\Phi}\le\frac{t_n e_n}{\tau_n i_nj_n}\le T P_\Phi .
+\]
+We have verified \eqref{eq:data} with $W=P_\Phi T$, $J_n=R_n$.
+In particular at $n=h$ the inequality $B_h\ge1$ bounds $\Delta_h$
+before applying the two projection indices in Lemma~\ref{lem:det}.
+Proposition~\ref{prop:main} proves Theorem~\ref{thm:abelian}.
+
+To finish Corollary~\ref{cor:boundary}, note that
+$R_n e_n=i_n j_n\Delta_n\ge1$, so $R_n\ge 1/P_\Phi$.
+When $a=0$, \eqref{eq:bsdcancel} gives $B_n R_n\le T Z_n$.
+Multiplying by $\max(1,R_n^{-2})\le P_\Phi^2$ proves
+\eqref{eq:zero} with $W=P_\Phi T$.
+
+\section{Examples and checks on normalization}\label{sec:examples}
+
+\subsection{Moving discriminants}
+Blow up $\mathbb P^2_{\F_2}$ at disjoint closed points of degrees
+$4,6,9$. Such points exist even on the affine line, by taking
+elements of the prescribed field degrees. Over $\bar k$, the line
+class and the exceptional classes have diagonal intersection form
+with entries $1,-1,\ldots,-1$. There are $b=20$ classes and
+$a=0$. Frobenius fixes the line class and permutes each batch of
+exceptional classes cyclically. A cycle of length $h$ splits
+under the $n$-th power into $g_h=\gcd(h,n)$ cycles of length
+$h/g_h$. Their sums give an integral basis of the fixed lattice of
+that batch. Thus
+\[
+ D_n=\prod_{h\in\{4,6,9\}}(h/g_h)^{g_h},\qquad D_1=216,\quad D_{36}=1.
+\]
+The normalized Frobenius polynomial on a cycle of length $s$
+is $T^s-1$, whose value at one after removing $T-1$ is $s$.
+The omitted-factor convention therefore gives $Z_n=D_n$.
+This is a divisor Tate example by the blow-up formula. Equation
+\eqref{eq:at} gives $B_n=1$, while the discriminant term in
+the error depends on $n$.
+
+\subsection{The same fluctuation on both sides}
+Take the curves
+\[
+ E:y^2=x^3+x,\qquad D:y^2=x^3+1
+ \qquad\text{over }\F_5 .
+\]
+Counting the points including infinity gives $4,6$ respectively.
+Let $u_n,v_n$ be their Frobenius traces over $k_n$. Each sequence
+has initial values $s_0=2$, $s_1=t$, and recurrence
+$s_{n+2}=t s_{n+1}-5s_n$, with $t=2,0$ respectively.
+For $n\ge1$ we have $u_n\equiv2^n$ and $v_n\equiv0\bmod 5$.
+Thus the curves cannot become isogenous over any finite extension.
+In particular there is no nonzero homomorphism from $D$ to $E$
+over $\bar k$, since it would be defined over such an extension.
+
+On $S=E\times D$ the two fibre classes generate the geometric
+N\'eron--Severi group. Indeed one can normalize a line bundle by
+subtracting the pullbacks of its restrictions along the zero
+sections. The remaining bundle defines a pointed map
+$D\to\Pic^0(E)\simeq E$, hence a homomorphism. It is zero, and
+the normalized bundle is trivial by the defining property of the
+rigidified Picard scheme. This leaves the two degrees. Their
+pairing is a hyperbolic plane, so $D_n=1$ and $t_n=1$.
+Here $b=6$, $a=1$ and $C=9$.
+
+Set $Q=5^n$. Besides the two copies of $Q$, the eigenvalues
+on $H^2(S)$ are the products $\lambda_i\mu_j$, where the
+$\lambda_i$ and $\mu_j$ are the roots of $X^2-u_n X+Q$ and
+$X^2-v_n X+Q$. None of the four products is $Q$ since
+$\{\mu_j\}=\{Q/\mu_j\}$ and $u_n\ne v_n$. This also checks
+divisor Tate directly. We get
+\[
+ Z_n=\frac{\prod_{i,j}|\lambda_i-\mu_j|}{Q^2}
+     =\frac{(u_n-v_n)^2}{Q},\qquad
+ B_n=(u_n-v_n)^2 .
+\]
+Indeed substitution of $\lambda_i$ into the second polynomial
+gives $(u_n-v_n)\lambda_i$. This agrees with the formula in the
+proof of \cite[Proposition~6.9]{Gei}, since the middle coefficient
+of the product of the quadratics is $2Q+u_nv_n$ and
+$8Q+(u_n+v_n)^2-4(2Q+u_nv_n)=(u_n-v_n)^2$.
+
+View $E$ instead as a constant elliptic curve over $\F_5(D)$.
+Its trace has dimension one. A point over $\bar k(D)$ is a
+morphism $D\to E$, hence is constant by the same argument.
+Thus $P_\Phi=T=1$, $R_n=1$, $a=1$, $b=4$ and $C=7$.
+The four product eigenvalues give the entire numerator by the
+constant sheaf formula. Under \bsmark{}, \eqref{eq:bsdcancel}
+again gives the full order $(u_n-v_n)^2$. This calculation
+tests the factor $q^{n\dim A_0}$ at nonzero trace. Independently,
+the full group order here also follows from
+\cite[Lecture~3, Theorem~7.1]{Lect} applied to the product fibration.
+
+\subsection{A non-reduced Picard scheme}
+Let $S$ be geometrically a nonclassical Enriques surface in
+characteristic two. The geometric invariants are
+\[
+ b=10,\qquad \chi(\cO_S)=1,\qquad h^1(\cO_S)=p_g=1 .
+\]
+Over $\bar k$ the group scheme $\Pic^\tau$ of numerically trivial
+line bundles is $\mu_2$ or $\alpha_2$, according as Frobenius on
+$H^1(\cO_S)$ is bijective or zero
+\cite[Definitions~1.1--1.2 and the discussion following them]{Li}.
+Both schemes have length two but only one geometric point.
+Consequently $\dim\Pic^0_{\red}=0$, $T_S=1$ and $a=1-1=0$.
+Divisor Tate is known in this case \cite[Theorem~3.3]{LiR}.
+Corollary~\ref{cor:boundary} gives $E_n\le10\log_q2$.
+In fact $B_nD_n=Z_n\le 2^{10}$ and $B_n=D_n=1$ at every common
+multiple of the orders of the normalized roots. Using the tangent
+dimension in place of the dimension of the Picard variety would
+erroneously introduce a factor $q^n$ at precisely these degrees.
+
+\subsection{The growing 3-part of a self-product}
+Let $E:y^2=x^3-x$ over $\F_3$ and $S=E\times E$. The four
+rational points give trace zero. The two roots of $T^2+3$ on $H^1(E)$
+give four copies of $1$ and two of $-1$ on normalized $H^2(S)$.
+Thus $a=1$ and $Z_n$ is four for odd $n$ and one for even $n$.
+
+Here is an integral calculation of the fixed lattices. Write
+$H=E\times 0$, $V=0\times E$. These span a hyperbolic plane.
+Its orthogonal complement in the geometric N\'eron--Severi group
+identifies with $\operatorname{End}_{\bar k}(E)$ by
+\[
+ f\longmapsto w(f)=[\Gamma_f]-H-(\deg f)V,\qquad
+ w(f)\cdot w(g)=\deg(f-g)-\deg f-\deg g ,
+\]
+where $\Gamma_f$ is the graph and the zero map has degree zero.
+Indeed, rigidifying along
+the two axes identifies the remaining classes with pointed maps
+$E\to\Pic^0(E)$. Under $y\mapsto[y]-[0]$ the graph construction
+gives the indicated map. The algebraically trivial bundles are
+pullbacks from the factors by duality for products. Intersections
+of distinct graphs count the kernel of $f-g$ with lengths, and
+each graph has self-intersection zero by translation.
+
+Take the automorphisms $u(x,y)=(x+1,y)$ and
+$v(x,y)=(-x,\sqrt{-1}\,y)$. Frobenius fixes $1,u$ and negates
+$v,uv$, so the two pairs are orthogonal. Since $u^3=1$ and
+$1-u$ is an isogeny, $1+u+u^2=0$. Thus $(1-u)^2=-3u$ and
+$\deg(1-u)=3$. Each pair has matrix
+$\left(\begin{smallmatrix}-2&1\\1&-2\end{smallmatrix}\right)$.
+These blocks exhaust the rank since $b_2=6$ bounds the geometric
+rank by the Kummer sequence. They admit no proper integral
+overlattice. Indeed the dual modulo the lattice of each block
+has order three, generated by $(2,1)/3$. A nonzero class in
+the two blocks has square $-2(i^2+j^2)/3$ modulo $\Z$, nonzero
+for $(i,j)\ne(0,0)$ modulo three. There is no geometric torsion,
+also clear from the description by endomorphisms.
+
+The ranks now check divisor Tate directly. By \eqref{eq:at},
+\[
+ (D_n,B_n)=
+ \begin{cases}
+ (3,4\cdot 3^{n-1}) & n\text{ odd},\\
+ (9,3^{n-2}) & n\text{ even}.
+ \end{cases}
+\]
+For the constant curve over $\F_3(E)$, the free points are the
+endomorphisms fixed over $k_n$. Pulling the Poincar\'e bundle
+$\cO(\Gamma_1-H-V)$ back along $(f,g)$ gives the pairing
+above in degree units. Thus $R_n=D_n$. The group orders agree
+by \cite[Lecture~3, Theorem~7.1]{Lect}. Both errors $E_n$ are
+$\log_3 4$ for odd $n$ and $4$ for even $n$. Omitting the $3$-part
+would lose the entire linear term in $\log_3 B_n$.
+
+\newpage
+\section{Formal verification and inputs}\label{sec:formal}
+
+The companion development uses Lean 4.24.0 with Mathlib.
+Its starting objects are a monic integral polynomial with its
+complex factorization and two free lattices with invariant pairing.
+The geometric source of these data is recorded in
+Sections~\ref{sec:surface} and~\ref{sec:abelian}.
+The formal hypotheses keep the geometric formulas and the lower
+bound \eqref{eq:bgh} visible. The results of \cite{P4} are used as
+external mathematical hypotheses. Its comparison declarations for
+\href{https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/AlgebraicGeometry/FunctionFieldBSD/Comparator.lean#L57-L98}{surface Tate}
+and
+\href{https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/AlgebraicGeometry/FunctionFieldBSD/Comparator.lean#L18-L55}{function field BSD}
+belong to a separate development. Our kernel checks concern the
+deductions from the displayed inputs.
+
+
+\subsection{What is supplied}
+The names below are in the namespace \lid{Fluct}. The two
+geometric hypotheses are independent entry points. For example,
+\lid{surface_mean} takes a \lid{SurfaceInputs} proof alone
+in addition to the ambient structures. Its global counterpart
+\lid{surface} also takes \lid{BiluGunHong}. The distinction
+between \lid{abelian_mean} and \lid{abelian} is the same.
+
+\paragraph{Divisors.}
+The underlying data are a group $G$ of geometric classes,
+a surjective equivariant map to a finitely generated torsion-free
+group $L$ with finite kernel, an integer pairing on $L$, a list
+of normalized roots, a real exponent and a sequence of natural
+numbers $B_n$. The fields of \lid{SurfaceInputs} require the
+polynomial with Weil weights, nondegeneracy and invariance of
+the pairing, finite order on $L$, the rank equality over every
+extension, positivity of $B_n$ and \eqref{eq:at}. The arithmetic
+lattice is the image of $G^{F^n}$ in $L[n]$. The code proves its
+index bound and its determinant formula. Realizing the data by
+a surface, including identifying the fixed classes and using
+Milne's theorem, is the geometric argument in
+Section~\ref{sec:surface}. In the elliptic case the geometric
+identifications, the relation $b+2=12d$, the zero Picard dimension,
+$\chi=d>0$ and absence of geometric torsion are supplied there.
+
+\paragraph{Abelian varieties.}
+Each \lid{Tower} contains the point group over geometric constants,
+the quotient by the trace and its finite-rank free quotient,
+with equivariant surjections and finite torsion in the middle group.
+\lid{Fibres} gives the finite geometric component group product
+with Frobenius and the specialization homomorphism.
+\lid{BSDInputs} supplies the polynomial, trace weights, point
+counts for the trace and its dual-side counterpart, Lang
+surjectivity on both trace kernels and finite order on the two
+free groups. The height data give nondegeneracy, invariance,
+integral values when the first section specializes to zero in the
+components, and the definition of the regulator on arithmetic
+bases. The remaining fields are rank equality, positivity and
+the absolute leading value \eqref{eq:bsd} along the real line.
+In particular the factor $(n\log q)^{r_n}$, the indices in
+\eqref{eq:coindex} and the comparison \eqref{eq:reg} are derived.
+Identifying the input groups and polynomials with those of $A$,
+the extension of the Poincar\'e bundle and Riemann--Roch are
+used on the paper side in Section~\ref{sec:abelian}.
+
+\paragraph{Analytic input.}
+\lid{BiluGunHong} states \eqref{eq:bgh} for algebraic numbers
+in the algebraic closure of $\Q$ in $\C$ with all conjugates of
+modulus one. It uses the degree of the rational minimal polynomial
+and the logarithm of the least positive integral leading coefficient
+in that degree divided by the degree. The code proves that for our
+roots this minimum is attained by a primitive polynomial and proves
+the height and degree estimates. The auxiliary propositions
+\lid{Law} and \lid{Control} record intermediate conclusions.
+The two GCD bounds are both proved internally.
+
+\subsection{Correspondence of statements}
+The right column lists the main declarations proving each step.
+The program works with integral orbit sums and indices of maps
+to duals. The equivalences with the shorter orbit test and with
+ordinary absolute determinants allow direct comparison with
+the notation of Section~\ref{sec:lattice}.
+
+\newcommand{\mrow}[2]{\par\noindent
+  \parbox[t]{.35\linewidth}{\raggedright\strut #1\strut}\hfill
+  \parbox[t]{.625\linewidth}{\raggedright\strut #2\strut}\par\vspace{1.8pt}}
+\newcommand{\mhdr}[1]{\par\medskip\noindent\textbf{#1}\par\nobreak
+  \vspace{1pt}\hrule height .4pt\smallskip\nobreak}
+
+{\small
+\mhdr{Geometric conclusions}
+\mrow{Theorem~\ref{thm:surface}}{\lid{Standard.surface_bounds}, \lid{surface_mean}, \lid{surface}, \lid{trivial_torsion}}
+\mrow{Corollary~\ref{cor:ell}}{\lid{Standard.elliptic_bounds}, \lid{elliptic_mean}, \lid{elliptic}, \lid{degree_one}, \lid{degree_one_point}}
+\mrow{Moving parameters}{\lid{ratio_control}, \lid{deviation_count}, \lid{elliptic_convergence}}
+\mrow{Theorem~\ref{thm:abelian}}{\lid{Standard.abelian_bounds}, \lid{abelian_mean}, \lid{abelian}}
+\mrow{Corollary~\ref{cor:boundary}(1)}{\lid{surface_exponent}, \lid{abelian_exponent}, \lid{separated_roots}, \lid{surface_zero}, \lid{abelian_zero}}
+\mrow{Corollary~\ref{cor:boundary}(2)}{\lid{all_roots_square}, \lid{all_roots_tail}, \lid{periodic_results}, \lid{Standard.surface_finite_order}, \lid{Standard.abelian_finite_order}}
+\mhdr{Integral estimates}
+\mrow{Exact-order spaces and \eqref{eq:rankbudget}}{\lid{Standard.block_iff}, \lid{exact_rank}, \lid{rank_budget}, \lid{fixed_nondeg}, \lid{GoodPair.exact}}
+\mrow{Lemma~\ref{lem:det}, projection}{\lid{ramanujan_projection}, \lid{proj_decompose}, \lid{proj_self}, \lid{block_saturated}, \lid{Standard.kernel_orthogonal}, \lid{Standard.adjoint}}
+\mrow{Lemma~\ref{lem:det}, indices}{\lid{projection_index}, \lid{disc_matrix}, \lid{disc_pull}, \lid{block_determinant}, \lid{active_determinant}}
+\mrow{Lemma~\ref{lem:latticecost}}{\lid{projection_charge}, \lid{disc_charge}, \lid{mean_mass}, \lid{RankBudget.energy}, \lid{RankBudget.square}, \lid{RankBudget.tail}}
+\mrow{Equation~\eqref{eq:gram}}{\lid{sum_lcm}, \lid{square_identity}, \lid{gcd_identity}}
+\mrow{Lemma~\ref{lem:integer}}{\lid{Standard.complex_lift}, \lid{Standard.integer_bound}, \lid{joint_evaluation}, \lid{primitive_evaluation}, \lid{torsion_sum}}
+\mrow{Lemma~\ref{lem:charge}}{\lid{turn_primitive}, \lid{near_primitive}, \lid{primitive_charge}}
+\mrow{Lemma~\ref{lem:mean}}{\lid{dirichlet}, \lid{gap_count}, \lid{log_cost}, \lid{off_mean}, \lid{dirichlet_multiple}, \lid{analytic_mean}}
+\mrow{Lemma~\ref{lem:short}}{\lid{rat_unique}, \lid{denominator_unique}, \lid{one_denom}, \lid{short_bound}}
+\mhdr{GCD sums, series and exceptions}
+\mrow{Local estimates \eqref{eq:local}}{\lid{Gal.weighted_row}, \lid{Gal.schur}, \lid{Gal.small_local}, \lid{Gal.large_local}}
+\mrow{Products \eqref{eq:tensor}}{\lid{Gal.rectangular}, \lid{Gal.rect_kernel}, \lid{Gal.mertens}, \lid{Gal.total_cost}}
+\mrow{Proposition~\ref{prop:gal}}{\lid{weighted_gal}, \lid{ordinary_gal}, \lid{gal_constant}}
+\mrow{Lemma~\ref{lem:moment}}{\lid{tau_submultiplicative}, \lid{moment_step}, \lid{moment_series}}
+\mrow{Height and \eqref{eq:cancellation}}{\lid{Standard.primitive_height}, \lid{Weil.degree}, \lid{Weil.conjugates}, \lid{height_bound}, \lid{log_cancellation}}
+\mrow{Lemma~\ref{lem:long}}{\lid{long_bound}, \lid{square_power}, \lid{analytic_tail}}
+\mrow{Proposition~\ref{prop:main}, reduction}{\lid{Law.rough}, \lid{Law.envelope}, \lid{control_of_law}, \lid{Control.normalize}, \lid{mean_real}}
+\mrow{Equation~\eqref{eq:point} and tails}{\lid{cutoff_estimate}, \lid{short_point}, \lid{short_square}, \lid{tail_uniform}, \lid{tail_square}, \lid{tail_wide}}
+\mrow{Series and constants}{\lid{finite_energy}, \lid{global_square}, \lid{global_tail_uniform}, \lid{global_tail}, \lid{classical_square}, \lid{global_constant}}
+\mrow{Equation~\eqref{eq:markov}}{\lid{count_transfer}, \lid{dyadic_count}, \lid{global_count}, \lid{Control.results}, \lid{Standard.of_results}}
+\mhdr{Passage from the two special values}
+\mrow{Descent \eqref{eq:descent}}{\lid{Equivariant.kernel_torsion}, \lid{Equivariant.coindex_dvd}, \lid{Equivariant.descent}}
+\mrow{Equation~\eqref{eq:at}}{\lid{Standard.artin_iff}, \lid{Standard.surface_torsion}, \lid{Standard.intersection_det}, \lid{artin_correction}, \lid{surface_determinant}, \lid{surface_control}}
+\mrow{Equations \eqref{eq:WeilA}, \eqref{eq:bsd}}{\lid{Standard.absL_eq}, \lid{Standard.fullValue_iff}, \lid{numerator_limit}, \lid{trace_dual}, \lid{leading_limit}}
+\mrow{Trace and \eqref{eq:coindex}}{\lid{Equivariant.lang}, \lid{Equivariant.count_product}, \lid{Tower.coindex_bound}, \lid{Tower.arithmetic_count}, \lid{arithmetic_torsion}}
+\mrow{Equation~\eqref{eq:bsdcancel}}{\lid{bsd_cancellation}, \lid{bsd_degree}}
+\mrow{Components and \eqref{eq:tam}}{\lid{Fibres.tamagawa_bounds}, \lid{Fibres.identity_index}, \lid{Fibres.embed_index}, \lid{HeightInputs.lift}}
+\mrow{Equation~\eqref{eq:reg}}{\lid{determinant_comparison}, \lid{regulator_comparison}, \lid{regulator_log}, \lid{regulator_lower}}
+\mrow{Equation~\eqref{eq:data}}{\lid{surface_law}, \lid{abelian_law}, \lid{abelian_special}, \lid{abelian_control}}
+}
+
+Lemma~\ref{lem:moment} is used in its explicit form with
+$(1+1/(s-1))^{2^k}$. In the lattice bound the code uses the
+logarithm of \eqref{eq:rough} obtained directly from \lid{Law}.
+The square bounds are first proved on arbitrary finite subsets. The term
+at index zero is zero in the internal representation.
+\lid{Standard.of_results} gives exactly the series indexed from one
+and the real endpoints of Theorem~\ref{thm:surface}.
+
+\subsection{Tests of the hypotheses}
+The geometric examples in Section~\ref{sec:examples} are paper
+calculations. There are also two algebraic test cases in the
+formalization. They check the consistency of the input conventions
+without assuming that a particular variety realizes them.
+
+For a finite abelian group $U$ and $c\in U$, take
+$G=\Z\times U$ with $F(x,u)=(x,u+xc)$ and the usual rank-one
+pairing on the quotient. The image of fixed points is all of
+$\Z$ exactly when $nc=0$. With $i_n$ its index, the input with
+one normalized root $1$, $a=0$ and $B_n=(\#U/i_n)^2$ satisfies
+\eqref{eq:at}. See \lid{Example.descent_test} and
+\lid{Example.model}. This detects a misplaced free quotient.
+
+For the second test put $q=4$ and take two copies of the odd-order
+subgroup of $\Q/\Z$ with Frobenius acting by doubling. The difference
+$F^n-1$ is surjective with kernel of size $(2^n-1)^2$.
+Use this as the trace on both sides, with $\gamma_1=\gamma_2=2$.
+Adjoin a free fixed generator on each side and use the pairing
+$xy/2$, with first component map $x\bmod 2$ and trivial Frobenius
+on $\Z/2$. Take $P(T)=1-4T$, $\chi_{\Lie}=1$ and $B_n=1$.
+Here $R_n=1/2$ and $\tau_n=2$ for every $n$. The entire input,
+including the leading limit, is proved in
+\lid{Example.positive_trace_model}. The identities
+\lid{Example.constant_card} and \lid{Example.explicit_normalization}
+check the two scales separately.
+
+\newpage
+\subsection{How to check the deductions}
+The file \texttt{Conventions.lean} gives the mathematical entry points.
+For example, to inspect the treatment of torsion, compare
+\lid{Standard.surface_torsion} with \lid{Standard.intersection_det}.
+The first identifies the torsion subgroup of the fixed group.
+The second computes the intersection determinant in any integral
+basis of the image of the fixed group in the free quotient.
+For abelian varieties,
+\lid{Standard.fullValue_iff} makes the absolute leading value
+explicit before any cancellation.
+
+The script \texttt{verify.ps1} checks the source inventory and
+builds the 92 proof modules in an empty directory with trust level
+zero and warnings treated as errors. The file \texttt{Check.lean}
+prints the main definitions and statements, with dependency lists
+for the 601 named lemmas and theorems. The separate program
+\texttt{Kernel.lean} starts from the library imports, checks
+repeated theorem entries for equality of types, level parameters
+and proof terms, and replays 1,408 distinct declarations.
+The only foundational principles reported are propositional
+extensionality, classical choice and quotient soundness.
+
+These checks apply to deductions from hypotheses. They do not
+establish the geometric inputs or \eqref{eq:bgh}. In particular
+the application of the two results of \cite{P4} remains subject
+to mathematical review.
+
+\begin{thebibliography}{99}
+\small
+\bibitem{BGH}
+Y.~Bilu, S.~Gun and H.~Hong,
+\emph{Uniform explicit Stewart's theorem on prime factors of linear
+recurrences}, \href{https://arxiv.org/pdf/2108.09857v5#page=16}{arXiv:2108.09857v5},
+Proposition~8.1(2).
+
+\bibitem{Co}
+B.~Conrad, \emph{Chow's $K/k$-image and $K/k$-trace, and the
+Lang--N\'eron theorem},
+\href{https://math.stanford.edu/~conrad/papers/Kktrace.pdf}{Enseign. Math.
+(2) \textbf{52} (2006), 37--108}.
+
+\bibitem{Gei}
+T.~H.~Geisser, \emph{Brauer and N\'eron--Severi groups of surfaces
+over finite fields}, \href{https://arxiv.org/abs/2401.03709v1}{arXiv:2401.03709v1}.
+
+\bibitem{GS}
+T.~H.~Geisser and T.~Suzuki, \emph{A Weil-\'etale version of the
+Birch and Swinnerton-Dyer formula over function fields},
+\href{https://arxiv.org/abs/1812.03619v2}{J. Number Theory
+\textbf{208} (2020), 367--389}.
+
+\bibitem{Gri}
+R.~Griffon, \emph{A Brauer--Siegel theorem for Fermat surfaces over
+finite fields},
+\href{https://doi.org/10.1112/jlms.12117}{J. London Math. Soc.
+\textbf{97} (2018), 523--549}.
+
+\bibitem{HP}
+M.~Hindry and A.~Pacheco,
+\emph{An analogue of the Brauer--Siegel theorem for abelian varieties
+in positive characteristic},
+\href{https://webusers.imj-prg.fr/~marc.hindry/BrauerSiegel_Final.pdf}{Moscow Math. J.
+\textbf{16} (2016), 45--93}.
+
+\bibitem{LR}
+M.~Lewko and M.~Radziwi\l\l,
+\emph{Refinements of G\'al's theorem and applications},
+\href{https://arxiv.org/abs/1408.2334v1}{arXiv:1408.2334v1}.
+
+\bibitem{Li}
+C.~Liedtke, \emph{Arithmetic moduli and lifting of Enriques surfaces},
+\href{https://arxiv.org/abs/1007.0787v2}{arXiv:1007.0787v2}.
+
+\bibitem{LiR}
+C.~Liedtke, \emph{The Picard rank of an Enriques surface},
+\href{https://arxiv.org/abs/1606.01771v2}{arXiv:1606.01771v2}.
+
+\bibitem{M}
+J.~S.~Milne, \emph{On a conjecture of Artin and Tate},
+\href{https://www.jmilne.org/math/articles/1975a.pdf}{Ann. of Math.
+(2) \textbf{102} (1975), 517--533}, with
+\href{https://www.jmilne.org/math/articles/add/1975a.pdf}{author's addendum on characteristic two}.
+
+\bibitem{P4}
+OpenAI, \emph{The Tate conjecture for divisors in positive characteristic},
+19 December 2026, revision \texttt{25d68c071b48},
+\href{https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/The-Tate-conjecture-for-divisors-in-positive-characteristic-December-19-2026/build/main.tex#L188-L194}{Theorem~1.1}
+and
+\href{https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/The-Tate-conjecture-for-divisors-in-positive-characteristic-December-19-2026/build/main.tex#L238-L283}{Theorem~1.2}.
+
+\bibitem{SS}
+M.~Sch\"utt and T.~Shioda, \emph{Elliptic surfaces},
+\href{https://arxiv.org/abs/0907.0298v3}{arXiv:0907.0298v3}.
+
+\bibitem{Lect}
+D.~Ulmer, \emph{Elliptic curves over function fields},
+\href{https://arxiv.org/abs/1101.1939v1}{arXiv:1101.1939v1}, Lecture~3.
+
+\bibitem{U}
+D.~Ulmer, \emph{On the Brauer--Siegel ratio for abelian varieties
+over function fields},
+\href{https://msp.org/ant/2019/13-5/ant-v13-n5-p03-s.pdf}{Algebra Number Theory
+\textbf{13} (2019), 1069--1120}.
+\end{thebibliography}
+\end{document}
