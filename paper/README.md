@@ -19,7 +19,7 @@ C=2+b+\lvert a\rvert+\log_q W,\qquad
 $$
 
 * **Surfaces.** For a smooth projective geometrically connected surface, $b=b_2$, $W$ is the order of the torsion in the geometric Néron–Severi group, and $J_n$ is the absolute intersection determinant on the free quotient over the new field. The exponent is $a=\chi(\mathcal O_S)-1+\dim\mathrm{Pic}^0_{\mathrm{red}}$. The dimension of the reduced Picard variety matters in positive characteristic.
-* **Abelian varieties.** Over the function field of a curve of genus $g$, let $A_0$ be the constant trace. Here $b$ is the numerator degree of the full $L$-function, $a=\deg\omega_A+(\dim A)(g-1)+\dim A_0$, and $J_n$ is the regulator divided by $(n\log q)^{r_n}$ at rank $r_n$. The factor $W$ is the product of all geometric component orders and the two torsion orders on the geometric Lang–Néron quotients of $A$ and its dual.
+* **Abelian varieties.** Over the function field of a smooth projective geometrically connected curve of genus $g$, let $A_0$ be the constant trace. Here $b$ is the numerator degree of the full $L$-function, $a=\deg\omega_A+(\dim A)(g-1)+\dim A_0$, and $J_n$ is the regulator divided by $(n\log q)^{r_n}$ at rank $r_n$. The factor $W$ is the product of all geometric component orders and the two torsion orders on the geometric Lang–Néron quotients of $A$ and its dual.
 
 Theorems 1 and 2 give, for real $M\ge 1$ and integers $m\ge1$,
 
